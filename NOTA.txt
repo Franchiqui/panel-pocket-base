@@ -1,0 +1,3 @@
+CREAR INSTALADOR DESDE CMD:
+
+cd "C:\Users\exchi.DESKTOP-V9AR48H\Documents\Apps IA\apps\panel-pocket-base" & "C:\Program Files\nodejs\node.exe" "C:\Programas HTML IA\node_modules\electron-builder\cli.js" --win nsis

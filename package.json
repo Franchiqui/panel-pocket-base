@@ -1,0 +1,38 @@
+{
+  "name": "panel-pocket-base",
+  "productName": "Panel Pocket Base",
+  "version": "1.0.9",
+  "author": "exchi",
+  "main": "main.cjs",
+  "build": {
+    "appId": "com.exchi.panel-pocket-base",
+    "productName": "Panel Pocket Base",
+    "electronVersion": "44.9.0",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "main.cjs",
+      "nuevo_logo.png"
+    ],
+    "extraResources": [
+      {
+        "from": "pocketbase_0.40.5",
+        "to": "pocketbase"
+      }
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "icono.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerIcon": "icono.ico",
+      "uninstallerIcon": "icono.ico"
+    }
+  }
+}
