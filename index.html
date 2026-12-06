@@ -277,6 +277,129 @@
             color: var(--text-main);
         }
 
+        /* Franja superior cuando se está viendo un backup (solo lectura) */
+        .backup-banner {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 24px;
+            background: rgba(245, 158, 11, 0.14);
+            border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+            color: var(--warning);
+            font-size: 0.83rem;
+            flex-shrink: 0;
+        }
+        .backup-banner.visible {
+            display: flex;
+        }
+        .backup-banner strong {
+            color: var(--text-main);
+        }
+        .backup-banner .btn {
+            margin-left: auto;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+        /* Variante verde: base local propia (editable), no copia de solo lectura */
+        .backup-banner.modo-base {
+            background: rgba(16, 185, 129, 0.12);
+            border-bottom-color: rgba(16, 185, 129, 0.35);
+            color: var(--success);
+        }
+
+        /* Elección al abrir un backup: verlo o crear una base local con él */
+        .modo-opciones {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        .modo-opcion {
+            display: block;
+            text-align: left;
+            padding: 14px 16px;
+            background: var(--bg-surface-hover);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-main);
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .modo-opcion:hover {
+            border-color: var(--primary);
+            background: var(--glass);
+        }
+        .modo-opcion strong {
+            display: block;
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+        }
+        .modo-opcion span {
+            display: block;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        /* Lista de bases locales en Configuración */
+        .base-local-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .base-local-row:last-child {
+            border-bottom: none;
+        }
+        .base-local-nombre {
+            font-weight: 600;
+            font-size: 0.92rem;
+        }
+        .base-local-meta {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Velo mientras se abre/cierra un backup (descomprimir + arrancar PB) */
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.65);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            padding: 20px;
+        }
+        .loading-overlay.active {
+            display: flex;
+        }
+        .loading-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px 32px;
+            text-align: center;
+            max-width: 440px;
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
+        }
+        .loading-spinner {
+            width: 34px;
+            height: 34px;
+            margin: 0 auto 16px;
+            border: 3px solid rgba(14, 165, 233, 0.25);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: girar 0.9s linear infinite;
+        }
+        @keyframes girar {
+            to { transform: rotate(360deg); }
+        }
+
         /* Content Area */
         .content {
             flex: 1;
@@ -713,15 +836,23 @@
 
     <!-- Main Content -->
     <main class="main">
+        <!-- Aviso de que se está viendo un backup: sustituye la franja del header -->
+        <div class="backup-banner" id="backup-banner">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.125em;flex-shrink:0"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+            <span id="backup-banner-text"></span>
+            <button class="btn btn-secondary" id="backup-banner-btn" onclick="cerrarModoLocal()">Cerrar</button>
+        </div>
         <header class="header">
             <h1 class="header-title" id="page-title">Dashboard</h1>
                         <div class="header-actions">
+                <button class="btn btn-secondary" id="backup-open-btn" onclick="abrirBackupPocketBase()" title="Abrir un backup de PocketBase: verlo o crear una base local con él"><svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.125em"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg></button>
                 <div class="settings-dropdown">
                     <button class="btn btn-secondary" id="settings-gear-btn" onclick="toggleSettingsMenu(event)" title="Esquemas JSON / Backups"><svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.125em"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 1 1.74v.51a2 2 0 0 0 2 2h.54a2 2 0 0 0 2-2v-.51a2 2 0 0 1 1-1.74l.15-.08a2 2 0 0 1 2.73.73l.22.38a2 2 0 0 0 2.73-.73l.22-.38a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-1 1.74v-.18a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
                     <div class="settings-menu" id="settings-menu">
+                        <button class="settings-menu-item" onclick="runSettingsTool('backup-open')">Abrir backup…</button>
                         <button class="settings-menu-item" onclick="runSettingsTool('schemas')">Esquemas JSON</button>
-                        <button class="settings-menu-item" onclick="runSettingsTool('backup-create')">Crear backup</button>
-                        <button class="settings-menu-item" onclick="runSettingsTool('backup-download')">Descargar backup</button>
+                        <button class="settings-menu-item" id="menu-backup-create" onclick="runSettingsTool('backup-create')">Crear backup de esta base…</button>
+                        <button class="settings-menu-item" id="menu-backup-download" onclick="runSettingsTool('backup-download')">Descargar backup del servidor…</button>
                     </div>
                 </div>
                  <button class="btn btn-secondary" onclick="openAuthModal()" title="Iniciar sesión / Registrarse"><svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.125em"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></button>
@@ -744,6 +875,45 @@
         <!-- Reproductor de audio/vídeo que se abre dentro de la app -->
         <div id="lightbox-media" style="display:none; cursor:default" onclick="event.stopPropagation()"></div>
         <img id="lightbox-img" src="" style="display:none" alt="">
+    </div>
+
+    <!-- Velo mientras se abre o cierra un backup: descomprimir y arrancar la copia -->
+    <div class="loading-overlay" id="backup-loading">
+        <div class="loading-box">
+            <div class="loading-spinner"></div>
+            <div id="backup-loading-text" style="font-size: 0.95rem; font-weight: 500;">Abriendo el backup…</div>
+            <div style="margin-top: 8px; font-size: 0.8rem; color: var(--text-muted);">Se descomprime el archivo y se arranca una copia temporal de PocketBase. En backups grandes puede tardar un poco.</div>
+        </div>
+    </div>
+
+    <!-- Elección al abrir un backup: verlo tal cual o crear una base local con él -->
+    <div class="modal-overlay" id="modo-overlay">
+        <div class="modal" style="max-width: 560px;">
+            <div class="modal-header">
+                <h3>Cómo quieres abrir el backup</h3>
+                <button class="btn" style="padding: 4px 8px;" onclick="cerrarModoBackup()">✕</button>
+            </div>
+            <div class="modal-body">
+                <p id="modo-archivo" style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px; word-break: break-all;"></p>
+
+                <div class="form-group" style="margin-bottom: 16px;">
+                    <label>Nombre de la base local</label>
+                    <input type="text" id="modo-nombre" maxlength="60" placeholder="Mi base">
+                    <small style="color: var(--text-muted); font-size: 0.75rem; display: block; margin-top: 6px;">Solo se usa si eliges «Crear base local».</small>
+                </div>
+
+                <div class="modo-opciones">
+                    <button class="modo-opcion" onclick="elegirModoBackup('ver')">
+                        <strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.125em;margin-right:4px"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>Solo ver (solo lectura)</strong>
+                        <span>Navega el contenido sin tocar nada. La copia se borra al cerrar y no se puede editar.</span>
+                    </button>
+                    <button class="modo-opcion" onclick="elegirModoBackup('base')">
+                        <strong><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.125em;margin-right:4px"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg>Crear base local</strong>
+                        <span>Crea una base de datos en tu equipo con el contenido del backup. Es editable y queda guardada para abrirla cuando quieras.</span>
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Modal Template -->
@@ -816,6 +986,57 @@
     <script>
         // --- API CONFIG ---
         let PB_URL = localStorage.getItem('pb_url') || 'http://127.0.0.1:8090';
+
+        // --- MODO BACKUP / BASE LOCAL ---
+        // Con un backup abierto, main.cjs levanta un PocketBase temporal sobre una
+        // copia del archivo y deja aquí su URL y sus credenciales. Hay dos modos:
+        //   · backup    → la copia es desechable y el panel va en SOLO LECTURA.
+        //   · base local → la copia se guarda en disco: es una base propia, editable.
+        const BASE_LOCAL = (() => {
+            try {
+                return JSON.parse(localStorage.getItem('pb_base_local') || 'null');
+            } catch (e) {
+                return null;
+            }
+        })();
+        const EN_BASE_LOCAL = !!(BASE_LOCAL && BASE_LOCAL.id);
+
+        const BACKUP_ABIERTO = (() => {
+            try {
+                return JSON.parse(localStorage.getItem('pb_backup_name') || 'null');
+            } catch (e) {
+                return null;
+            }
+        })();
+        // Si hay una base local abierta, un resto de «modo backup» no cuenta
+        const EN_MODO_BACKUP = !!BACKUP_ABIERTO && !EN_BASE_LOCAL;
+
+        let ultimoAvisoSoloLectura = 0;
+        function avisarSoloLectura() {
+            const ahora = Date.now();
+            if (ahora - ultimoAvisoSoloLectura < 1500) return;
+            ultimoAvisoSoloLectura = ahora;
+            alert('Estás viendo un backup: el panel está en solo lectura.\n\nUsa «Cerrar backup» (franja superior) para volver a la base real y poder modificar datos.');
+        }
+
+        if (EN_MODO_BACKUP) {
+            // Todas las llamadas al API pasan por fetch, así que aquí se corta
+            // cualquier escritura. El login es un POST, pero no modifica nada:
+            // se deja pasar (si no, el panel no podría ni listar colecciones).
+            const fetchOriginal = window.fetch.bind(window);
+            window.fetch = (entrada, init) => {
+                const metodo = String((init && init.method) || (entrada && entrada.method) || 'GET').toUpperCase();
+                const url = typeof entrada === 'string' ? entrada : ((entrada && entrada.url) || '');
+                const soloLectura = metodo === 'GET' || metodo === 'HEAD' || metodo === 'OPTIONS';
+                const esLogin = /\/auth-with-password(\?|$)/.test(url) || /\/api\/files\/token\/?(\?|$)/.test(url);
+                if (soloLectura || esLogin) return fetchOriginal(entrada, init);
+                avisarSoloLectura();
+                return Promise.resolve(new Response(JSON.stringify({ message: 'Modo backup: solo lectura' }), {
+                    status: 403,
+                    headers: { 'Content-Type': 'application/json' }
+                }));
+            };
+        }
 
         // Colección que registra qué colecciones ha creado cada usuario: el usuario
         // normal nunca la opera como administrador; solo se lee/escribe con las
@@ -901,6 +1122,9 @@
         // con la identidad del superuser configurada en Configuración (pb_user) o si
         // no hay sesión de usuario (acceso directo con credenciales de superuser)
         function isAdminUser(user) {
+            // Con un backup o una base local abiertos se ve todo: la sesión de
+            // "users" guardada es de la base real y aquí solo estorbaría
+            if (EN_MODO_BACKUP || EN_BASE_LOCAL) return true;
             if (!user) return true;
             const adminIdentity = (localStorage.getItem('pb_user') || 'admin').toLowerCase();
             const identity = (user.email || user.username || user.name || '').toLowerCase();
@@ -1900,7 +2124,94 @@
                     </div>
                 </div>
             `;
-            container.innerHTML = html;
+            // Debajo, las bases locales creadas a partir de backups (si las hay)
+            let basesHtml = '';
+            if (window.panelBases) {
+                try {
+                    const bases = await window.panelBases.listar();
+                    basesLocalesCache = Array.isArray(bases) ? bases : [];
+                } catch (e) {
+                    basesLocalesCache = [];
+                }
+                basesHtml = tarjetaBasesLocales(basesLocalesCache);
+            }
+            container.innerHTML = html + basesHtml;
+        }
+
+        // --- Bases locales (creadas a partir de un backup) ---
+        let basesLocalesCache = [];
+
+        function tarjetaBasesLocales(bases) {
+            const filas = bases.length === 0
+                ? '<div class="base-local-meta" style="padding: 6px 0;">Todavía no hay bases locales. Usa el botón de backup (arriba) y elige «Crear base local».</div>'
+                : bases.map((b) => `
+                    <div class="base-local-row">
+                        <div style="min-width: 0;">
+                            <div class="base-local-nombre">${escaparHtml(b.nombre)}${b.activa ? ' <span class="status-badge status-active">en uso</span>' : ''}</div>
+                            <div class="base-local-meta">Creada el ${escaparHtml(String(b.creado || '').slice(0, 10) || '—')}</div>
+                        </div>
+                        <div style="display: flex; gap: 8px; flex-shrink: 0;">
+                            <button class="btn btn-primary" onclick="abrirBaseLocalPorId('${b.id}')">Abrir</button>
+                            <button class="btn btn-secondary" onclick="eliminarBaseLocalPorId('${b.id}')">Eliminar</button>
+                        </div>
+                    </div>`).join('');
+
+            return `
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Bases locales creadas desde un backup</h3>
+                    </div>
+                    ${filas}
+                    <div class="base-local-meta" style="margin-top: 12px;">
+                        Se guardan en <code>%APPDATA%\\Panel Pocket Base\\bases</code> y no afectan a tu base de datos normal ni al backup original.
+                    </div>
+                </div>`;
+        }
+
+        async function abrirBaseLocalPorId(id) {
+            if (!window.panelBases) return;
+            mostrarCargandoBackup(true, 'Arrancando la base local…');
+            try {
+                const res = await window.panelBases.abrir(id);
+                if (!res || !res.ok) {
+                    mostrarCargandoBackup(false);
+                    alert('No se pudo abrir la base local:\n\n' + ((res && res.error) || 'error desconocido'));
+                    return;
+                }
+                usarBaseLocal(res);
+            } catch (e) {
+                mostrarCargandoBackup(false);
+                alert('No se pudo abrir la base local: ' + e.message);
+            }
+        }
+
+        async function eliminarBaseLocalPorId(id) {
+            if (!window.panelBases) return;
+            const entrada = basesLocalesCache.find((b) => b.id === id);
+            const nombre = (entrada && entrada.nombre) || 'esta base';
+            const esLaActiva = EN_BASE_LOCAL && BASE_LOCAL.id === id;
+            if (!confirm(`¿Eliminar la base local «${nombre}»?\n\nSe borran sus archivos del disco. Tu base de datos normal y el backup original no se tocan.`)) return;
+
+            mostrarCargandoBackup(true, 'Eliminando la base local…');
+            try {
+                const res = await window.panelBases.eliminar(id);
+                if (!res || !res.ok) {
+                    mostrarCargandoBackup(false);
+                    alert('No se pudo eliminar la base local: ' + ((res && res.error) || 'error desconocido'));
+                    return;
+                }
+                // Si era la que se estaba usando, se vuelve a la base normal
+                if (esLaActiva) {
+                    restaurarConfiguracionReal();
+                    location.reload();
+                    return;
+                }
+                mostrarCargandoBackup(false);
+                renderSettings();
+            } catch (e) {
+                mostrarCargandoBackup(false);
+                alert('No se pudo eliminar la base local: ' + e.message);
+            }
         }
 
         // Devuelve el histórico de configuraciones guardadas: [{ url, user, pass }]
@@ -1936,6 +2247,10 @@
         }
 
         function saveSettings() {
+            if (EN_MODO_BACKUP || EN_BASE_LOCAL) {
+                alert('Estás trabajando sobre ' + (EN_BASE_LOCAL ? 'una base local' : 'un backup') + '.\n\nCierra el modo (franja superior) para cambiar la configuración de la base real.');
+                return;
+            }
             // La URL viene del desplegable; si se elige "+ Nueva URL…" se toma del input de texto
             const select = document.getElementById('set-url');
             const newInput = document.getElementById('set-url-new');
@@ -3506,7 +3821,320 @@
             }
         }
 
-                // --- HERRAMIENTAS (engranaje del header): esquemas JSON, crear backup y descargar backup ---
+        // --- ABRIR UN BACKUP DE POCKETBASE ---
+        // Un backup (el .zip de «Descargar backup» o un data.db suelto) se monta
+        // en un PocketBase temporal desde main.cjs, y el panel navega por su
+        // contenido como si fuera la base viva. Para volver a la real: «Cerrar
+        // backup». Todo lo que se ve sale del archivo; no se restaura nada.
+
+        function escaparHtml(texto) {
+            return String(texto === undefined || texto === null ? '' : texto).replace(/[&<>"']/g, (c) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        function mostrarCargandoBackup(visible, texto) {
+            const capa = document.getElementById('backup-loading');
+            if (!capa) return;
+            const etiqueta = document.getElementById('backup-loading-text');
+            if (etiqueta && texto) etiqueta.innerText = texto;
+            capa.classList.toggle('active', !!visible);
+        }
+
+        // Antes de apuntar el panel al backup se guarda la configuración real,
+        // para devolverla tal cual al cerrarlo
+        function recordarConfiguracionReal() {
+            if (localStorage.getItem('pb_backup_prev')) return;
+            localStorage.setItem('pb_backup_prev', JSON.stringify({
+                url: localStorage.getItem('pb_url') || '',
+                user: localStorage.getItem('pb_user') || '',
+                pass: localStorage.getItem('pb_pass') || ''
+            }));
+        }
+
+        // Vuelve a la configuración real guardada al entrar en modo backup/base
+        function restaurarConfiguracionReal() {
+            let previa = null;
+            try {
+                previa = JSON.parse(localStorage.getItem('pb_backup_prev') || 'null');
+            } catch (e) {
+                previa = null;
+            }
+            if (previa) {
+                if (previa.url) localStorage.setItem('pb_url', previa.url); else localStorage.removeItem('pb_url');
+                if (previa.user) localStorage.setItem('pb_user', previa.user); else localStorage.removeItem('pb_user');
+                if (previa.pass) localStorage.setItem('pb_pass', previa.pass); else localStorage.removeItem('pb_pass');
+            }
+            localStorage.removeItem('pb_backup_prev');
+            localStorage.removeItem('pb_backup_name');
+            localStorage.removeItem('pb_base_local');
+        }
+
+        // Deja el panel apuntando al PocketBase temporal y recarga: la página lee
+        // la URL y las credenciales al arrancar, así que no hay más que hacer
+        function usarBackupAbierto(res) {
+            if (!res || !res.ok) {
+                mostrarCargandoBackup(false);
+                alert('No se pudo abrir el backup:\n\n' + ((res && res.error) || 'error desconocido'));
+                // Si había otro backup abierto, main ya lo cerró: se vuelve a la base real
+                if (EN_MODO_BACKUP) cerrarModoLocal({ silencioso: true });
+                return;
+            }
+            recordarConfiguracionReal();
+            localStorage.setItem('pb_url', res.url);
+            localStorage.setItem('pb_user', res.email);
+            localStorage.setItem('pb_pass', res.password);
+            localStorage.setItem('pb_backup_name', JSON.stringify({
+                nombre: res.nombre || 'backup',
+                url: res.url,
+                abierto: new Date().toISOString()
+            }));
+            localStorage.removeItem('pb_base_local');
+            location.reload();
+        }
+
+        // El backup ya es una base de datos local (persistente y editable): el
+        // panel trabaja contra ella sin restricciones, como con la base normal
+        function usarBaseLocal(res) {
+            if (!res || !res.ok) {
+                mostrarCargandoBackup(false);
+                alert('No se pudo crear la base local:\n\n' + ((res && res.error) || 'error desconocido'));
+                // main ya había cerrado el modo anterior: se vuelve a la base real
+                if (EN_MODO_BACKUP || EN_BASE_LOCAL) cerrarModoLocal({ silencioso: true });
+                return;
+            }
+            recordarConfiguracionReal();
+            localStorage.setItem('pb_url', res.url);
+            localStorage.setItem('pb_user', res.email);
+            localStorage.setItem('pb_pass', res.password);
+            localStorage.setItem('pb_base_local', JSON.stringify({
+                id: res.id,
+                nombre: res.nombre || 'Base local',
+                url: res.url
+            }));
+            localStorage.removeItem('pb_backup_name');
+            location.reload();
+        }
+
+        // --- Elección al elegir un backup: solo verlo o crear una base local ---
+        let backupPendiente = null; // { ruta?, datos?, nombre }
+
+        function pedirModoBackup(pendiente) {
+            if (EN_MODO_BACKUP || EN_BASE_LOCAL) {
+                const pregunta = EN_BASE_LOCAL
+                    ? 'Ahora estás en una base local. ¿Cerrarla y usar este backup?'
+                    : 'Ahora estás viendo un backup. ¿Cerrarlo y usar este otro?';
+                if (!confirm(pregunta)) return;
+            }
+            backupPendiente = pendiente;
+            const archivo = document.getElementById('modo-archivo');
+            if (archivo) archivo.textContent = pendiente.nombre || '';
+            const campoNombre = document.getElementById('modo-nombre');
+            if (campoNombre) campoNombre.value = String(pendiente.nombre || '').replace(/\.(zip|db)$/i, '');
+            document.getElementById('modo-overlay').classList.add('active');
+        }
+
+        function cerrarModoBackup() {
+            document.getElementById('modo-overlay').classList.remove('active');
+            backupPendiente = null;
+        }
+
+        async function elegirModoBackup(modo) {
+            const pendiente = backupPendiente;
+            if (!pendiente) return;
+            const campoNombre = document.getElementById('modo-nombre');
+            const nombreBase = ((campoNombre && campoNombre.value) || '').trim() || pendiente.nombre;
+            document.getElementById('modo-overlay').classList.remove('active');
+            backupPendiente = null;
+
+            if (modo === 'base') {
+                if (!window.panelBases) {
+                    alert('Crear bases locales solo funciona dentro de la app de escritorio.');
+                    return;
+                }
+                mostrarCargandoBackup(true, 'Creando la base local…');
+                try {
+                    const res = pendiente.ruta
+                        ? await window.panelBases.crear(pendiente.ruta, nombreBase)
+                        : await window.panelBases.crearDesdeDatos(pendiente.datos, nombreBase);
+                    usarBaseLocal(res);
+                } catch (e) {
+                    mostrarCargandoBackup(false);
+                    alert('No se pudo crear la base local: ' + e.message);
+                }
+                return;
+            }
+
+            mostrarCargandoBackup(true, 'Abriendo el backup…');
+            try {
+                const res = pendiente.ruta
+                    ? await window.panelBackup.abrirArchivo(pendiente.ruta)
+                    : await window.panelBackup.abrirDatos(pendiente.datos, pendiente.nombre);
+                usarBackupAbierto(res);
+            } catch (e) {
+                mostrarCargandoBackup(false);
+                alert('No se pudo abrir el backup: ' + e.message);
+            }
+        }
+
+        async function abrirBackupPocketBase() {
+            closeSettingsMenu();
+            if (!window.panelBackup) {
+                alert('Abrir backups solo funciona dentro de la app de escritorio.\n\nEn el navegador, el panel se conecta a la base que indiques en Configuración.');
+                return;
+            }
+
+            let elegido;
+            try {
+                elegido = await window.panelBackup.elegir();
+            } catch (e) {
+                alert('No se pudo abrir el diálogo de archivos: ' + e.message);
+                return;
+            }
+            if (!elegido || elegido.cancelado || !elegido.ruta) return;
+
+            pedirModoBackup({
+                ruta: elegido.ruta,
+                nombre: elegido.nombre || String(elegido.ruta).split(/[\\/]/).pop()
+            });
+        }
+
+        // Cierra el modo activo (backup de solo lectura o base local) y vuelve a
+        // la base de datos normal. La base local no se borra: solo se para.
+        async function cerrarModoLocal(opciones) {
+            const silencioso = !!(opciones && opciones.silencioso);
+            const esBase = EN_BASE_LOCAL;
+            if (!silencioso) {
+                const mensaje = esBase
+                    ? '¿Cerrar la base local y volver a tu base de datos normal?\n\nLa base local no se borra: sigue en tu disco y puedes reabrirla desde Configuración.'
+                    : '¿Cerrar el backup y volver a la base de datos real?';
+                if (!confirm(mensaje)) return;
+            }
+            mostrarCargandoBackup(true, esBase ? 'Cerrando la base local…' : 'Cerrando el backup…');
+            try {
+                if (esBase) {
+                    if (window.panelBases) await window.panelBases.cerrar();
+                } else if (window.panelBackup) {
+                    await window.panelBackup.cerrar();
+                }
+            } catch (e) {
+                /* da igual: al recargar se limpia igualmente */
+            }
+            restaurarConfiguracionReal();
+            location.reload();
+        }
+
+        // Pinta la franja superior del modo activo (y avisa si ya no está arrancado)
+        function mostrarBarraModo(desconectado) {
+            const barra = document.getElementById('backup-banner');
+            if (!barra) return;
+            const esBase = EN_BASE_LOCAL;
+            const info = esBase ? BASE_LOCAL : BACKUP_ABIERTO;
+            const nombre = escaparHtml((info && info.nombre) || (esBase ? 'base local' : 'backup'));
+            const texto = document.getElementById('backup-banner-text');
+            if (texto) {
+                if (desconectado) {
+                    texto.innerHTML = esBase
+                        ? `La base local <strong>${nombre}</strong> no está arrancada. Pulsa «Cerrar base» para volver a tu base de datos normal.`
+                        : `El backup <strong>${nombre}</strong> ya no está abierto (la app se reinició). Pulsa «Cerrar backup» para volver a la base real.`;
+                } else {
+                    texto.innerHTML = esBase
+                        ? `Base local <strong>${nombre}</strong> · editable, se guarda en tu disco`
+                        : `Viendo el backup <strong>${nombre}</strong> · solo lectura`;
+                }
+            }
+            barra.classList.toggle('modo-base', esBase);
+            barra.classList.add('visible');
+            const boton = document.getElementById('backup-banner-btn');
+            if (boton) boton.textContent = esBase ? 'Cerrar base' : 'Cerrar backup';
+        }
+
+        // Arranque del modo backup/base local: franja, sin «+ Nueva Colección» y
+        // aviso si la copia ya no existe (por ejemplo, tras reiniciar la app)
+        (async function iniciarModoLocal() {
+            if (!EN_MODO_BACKUP && !EN_BASE_LOCAL) return;
+            mostrarBarraModo(false);
+            const botonNueva = document.querySelector('.btn-sidebar-add');
+            if (botonNueva) botonNueva.style.display = 'none';
+            if (EN_BASE_LOCAL) {
+                // Con una base local abierta sí se pueden hacer backups de ella:
+                // se deja claro de qué base son
+                const botonCrear = document.getElementById('menu-backup-create');
+                if (botonCrear) botonCrear.textContent = `Crear backup de «${(BASE_LOCAL && BASE_LOCAL.nombre) || 'esta base'}»…`;
+            } else {
+                // Viendo un backup de solo lectura no hay nada que respaldar
+                ['menu-backup-create', 'menu-backup-download'].forEach((id) => {
+                    const boton = document.getElementById(id);
+                    if (boton) boton.style.display = 'none';
+                });
+            }
+
+            let vivo = false;
+            if (EN_BASE_LOCAL) {
+                if (window.panelBases) {
+                    try {
+                        const estado = await window.panelBases.estado();
+                        vivo = !!(estado && estado.abierta && estado.id === BASE_LOCAL.id);
+                    } catch (e) {
+                        vivo = false;
+                    }
+                    // Tras reiniciar la app la base sigue guardada: se arranca sola
+                    if (!vivo && !sessionStorage.getItem('pb_base_reintento')) {
+                        sessionStorage.setItem('pb_base_reintento', '1');
+                        mostrarCargandoBackup(true, 'Arrancando la base local…');
+                        try {
+                            const res = await window.panelBases.abrir(BASE_LOCAL.id);
+                            if (res && res.ok) {
+                                localStorage.setItem('pb_url', res.url);
+                                localStorage.setItem('pb_user', res.email);
+                                localStorage.setItem('pb_pass', res.password);
+                                location.reload();
+                                return;
+                            }
+                        } catch (e) {
+                            /* se avisa abajo */
+                        }
+                        mostrarCargandoBackup(false);
+                    }
+                }
+            } else if (window.panelBackup) {
+                try {
+                    const estado = await window.panelBackup.estado();
+                    vivo = !!(estado && estado.abierto);
+                } catch (e) {
+                    vivo = false;
+                }
+            }
+            if (!vivo) mostrarBarraModo(true);
+        })();
+
+        // Arrastrar un backup a la ventana también lo abre (con la misma elección)
+        if (window.panelBackup) {
+            document.addEventListener('dragover', (e) => e.preventDefault());
+            document.addEventListener('drop', async (e) => {
+                e.preventDefault();
+                const archivo = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                if (!archivo) return;
+                if (!/\.(zip|db)$/i.test(archivo.name)) {
+                    alert('Suelta un backup de PocketBase: el .zip de «Descargar backup» o un data.db.');
+                    return;
+                }
+                const ruta = window.panelBackup.rutaDeArchivo ? window.panelBackup.rutaDeArchivo(archivo) : '';
+                if (ruta) {
+                    pedirModoBackup({ ruta, nombre: archivo.name });
+                    return;
+                }
+                // Sin ruta real en disco: los bytes esperan en memoria a que elijas modo
+                try {
+                    const datos = new Uint8Array(await archivo.arrayBuffer());
+                    pedirModoBackup({ datos, nombre: archivo.name });
+                } catch (error) {
+                    alert('No se pudo leer el archivo: ' + error.message);
+                }
+            });
+        }
+
+        // --- HERRAMIENTAS (engranaje del header): esquemas JSON, crear backup y descargar backup ---
 
         // Abre/cierra el desplegable del engranaje del header
         function toggleSettingsMenu(event) {
@@ -3528,8 +4156,9 @@
         // Reparto de las opciones del desplegable del engranaje
         function runSettingsTool(option) {
             closeSettingsMenu();
+            if (option === 'backup-open') abrirBackupPocketBase();
             if (option === 'schemas') downloadCollectionSchemas();
-            if (option === 'backup-create') createPocketBaseBackup();
+            if (option === 'backup-create') crearBackupDeLaBaseAbierta();
             if (option === 'backup-download') downloadPocketBaseBackup();
         }
 
@@ -3564,66 +4193,119 @@
             }
         }
 
-        // Crear backup: PB genera un ZIP con toda la base de datos (POST /api/backups, superuser)
-        async function createPocketBaseBackup() {
-            try {
-                const headers = await getAuthHeaders();
-                const baseUrl = PB_URL.replace(/\/+$/, "");
-                const res = await fetch(`${baseUrl}/api/backups`, {
-                    method: 'POST',
-                    headers: { 'Authorization': headers['Authorization'], 'Content-Type': 'application/json' },
-                    body: JSON.stringify({})
+        // --- CREAR UN BACKUP DE LA BASE ABIERTA ---
+        // Se hace siempre contra la base que tenga abierta el panel: la normal, una
+        // base local creada desde un backup, etc. Un backup de PocketBase es un ZIP
+        // con TODO el contenido: data.db (colecciones y registros) y la carpeta
+        // storage (los archivos subidos).
+
+        // «la base abierta» / ««Copia de Notas»» para los mensajes
+        function etiquetaBaseAbierta() {
+            if (EN_BASE_LOCAL && BASE_LOCAL) return `«${BASE_LOCAL.nombre || 'base local'}»`;
+            return 'de la base abierta';
+        }
+
+        // Pide a PocketBase que cree el backup (queda en la carpeta backups del servidor)
+        async function crearBackupEnServidor() {
+            const headers = await getAuthHeaders();
+            const baseUrl = PB_URL.replace(/\/+$/, "");
+            const res = await fetch(`${baseUrl}/api/backups`, {
+                method: 'POST',
+                headers: { 'Authorization': headers['Authorization'], 'Content-Type': 'application/json' },
+                body: '{}'
+            });
+            if (!res.ok) throw new Error(`El servidor respondió ${res.status}: ${await res.text()}`);
+        }
+
+        // Baja el backup más reciente con la API (camino válido para cualquier servidor)
+        async function descargarBackupMasReciente() {
+            const headers = await getAuthHeaders();
+            const baseUrl = PB_URL.replace(/\/+$/, "");
+            const listRes = await fetch(`${baseUrl}/api/backups`, {
+                headers: { 'Authorization': headers['Authorization'] },
+                cache: 'no-cache'
+            });
+            if (!listRes.ok) throw new Error(`El servidor respondió ${listRes.status}: ${await listRes.text()}`);
+            const data = await listRes.json();
+            // PB identifica cada backup por "key" (los antiguos usaban "name").
+            const items = Array.isArray(data.items) ? data.items : (Array.isArray(data) ? data : []);
+            const backups = items
+                .filter(b => b && (b.key || b.name))
+                .sort((a, b) => String(b.modified || '').localeCompare(String(a.modified || '')));
+            if (backups.length === 0) {
+                alert('No hay backups en el servidor todavía.');
+                return false;
+            }
+            const fileName = backups[0].key || backups[0].name;
+            // El fichero de backup no se baja con el token de sesión: PB exige
+            // un "file token" (POST /api/files/token) como query param.
+            const tokRes = await fetch(`${baseUrl}/api/files/token`, {
+                method: 'POST',
+                headers: headers,
+                body: '{}'
+            });
+            if (!tokRes.ok) throw new Error(`No se pudo generar el token de fichero (${tokRes.status}): ${await tokRes.text()}`);
+            const fileToken = (await tokRes.json()).token;
+            let fileRes = await fetch(`${baseUrl}/api/backups/${encodeURIComponent(fileName)}?token=${encodeURIComponent(fileToken)}`, {
+                headers: { 'Authorization': headers['Authorization'] }
+            });
+            if (!fileRes.ok) {
+                // PB antiguo (<0.23) la bajaba solo con la cabecera de sesión.
+                fileRes = await fetch(`${baseUrl}/api/backups/${encodeURIComponent(fileName)}`, {
+                    headers: { 'Authorization': headers['Authorization'] }
                 });
-                if (!res.ok) throw new Error(`El servidor respondió ${res.status}: ${await res.text()}`);
-                alert('Backup creado correctamente en el servidor.');
+            }
+            if (!fileRes.ok) throw new Error(`El servidor respondió ${fileRes.status}: ${await fileRes.text()}`);
+            triggerBrowserDownload(await fileRes.blob(), fileName);
+            return true;
+        }
+
+        // Crear el backup de la base abierta y guardarlo en el equipo
+        async function crearBackupDeLaBaseAbierta() {
+            const etiqueta = etiquetaBaseAbierta();
+            mostrarCargandoBackup(true, `Creando el backup ${etiqueta}…`);
+            try {
+                await crearBackupEnServidor();
             } catch (e) {
-                alert('Error al crear el backup: ' + e.message);
+                mostrarCargandoBackup(false);
+                alert(`No se pudo crear el backup ${etiqueta}:\n\n` + e.message);
+                return;
+            }
+
+            mostrarCargandoBackup(true, 'Guardando el backup en tu equipo…');
+            try {
+                // Camino rápido: el ZIP ya está en el disco del servidor local; se
+                // copia tal cual (con todos los archivos) al destino elegido.
+                if (window.panelCopias) {
+                    const guardado = await window.panelCopias.guardarUltimoBackup(PB_URL);
+                    if (guardado && guardado.ok) {
+                        mostrarCargandoBackup(false);
+                        alert('Backup guardado:\n' + guardado.ruta + '\n\nIncluye la base de datos y los archivos subidos.');
+                        return;
+                    }
+                    if (guardado && guardado.cancelado) {
+                        mostrarCargandoBackup(false);
+                        return;
+                    }
+                }
+                // Servidor remoto (el archivo no está en este equipo): se baja por la API
+                await descargarBackupMasReciente();
+            } catch (e) {
+                alert('El backup se creó, pero no se pudo guardar en el equipo:\n\n' + e.message);
+            } finally {
+                mostrarCargandoBackup(false);
             }
         }
 
-        // Descargar backup: lista /api/backups y baja el archivo más reciente como ZIP
+        // Descargar el último backup que ya exista en el servidor
         async function downloadPocketBaseBackup() {
+            mostrarCargandoBackup(true, 'Descargando el backup…');
             try {
-                const headers = await getAuthHeaders();
-                const baseUrl = PB_URL.replace(/\/+$/, "");
-                const listRes = await fetch(`${baseUrl}/api/backups`, {
-                    headers: { 'Authorization': headers['Authorization'] },
-                    cache: 'no-cache'
-                });
-                if (!listRes.ok) throw new Error(`El servidor respondió ${listRes.status}: ${await listRes.text()}`);
-                const data = await listRes.json();
-                // PB identifica cada backup por "key" (los antiguos usaban "name").
-                const items = Array.isArray(data.items) ? data.items : (Array.isArray(data) ? data : []);
-                const backups = items
-                    .filter(b => b && (b.key || b.name))
-                    .sort((a, b) => String(b.modified || '').localeCompare(String(a.modified || '')));
-                if (backups.length === 0) {
-                    alert('No hay backups en el servidor todavía. Crea uno primero con "Crear backup".');
-                    return;
-                }
-                const fileName = backups[0].key || backups[0].name;
-                // El fichero de backup no se baja con el token de sesión: PB exige
-                // un "file token" (POST /api/files/token) como query param.
-                const tokRes = await fetch(`${baseUrl}/api/files/token`, {
-                    method: 'POST',
-                    headers: headers,
-                    body: '{}'
-                });
-                if (!tokRes.ok) throw new Error(`No se pudo generar el token de fichero (${tokRes.status}): ${await tokRes.text()}`);
-                const fileToken = (await tokRes.json()).token;
-                let fileRes = await fetch(`${baseUrl}/api/backups/${encodeURIComponent(fileName)}?token=${encodeURIComponent(fileToken)}`, {
-                    headers: { 'Authorization': headers['Authorization'] }
-                });
-                if (!fileRes.ok) {
-                    // PB antiguo (<0.23) la bajaba solo con la cabecera de sesión.
-                    fileRes = await fetch(`${baseUrl}/api/backups/${encodeURIComponent(fileName)}`, {
-                        headers: { 'Authorization': headers['Authorization'] }
-                    });
-                }
-                if (!fileRes.ok) throw new Error(`El servidor respondió ${fileRes.status}: ${await fileRes.text()}`);
-                triggerBrowserDownload(await fileRes.blob(), fileName);
+                await descargarBackupMasReciente();
             } catch (e) {
                 alert('Error al descargar el backup: ' + e.message);
+            } finally {
+                mostrarCargandoBackup(false);
             }
         }
 
@@ -3734,7 +4416,7 @@
                 // (el administrador ve todas; un usuario normal solo las suyas)
                 switchView(currentView);
 
-                showAuthMsg('Sesión iniciada como ' + name, 'success');
+                showAuthMsg('Sesión iniciada como ' + ((data.record && (data.record.name || data.record.email)) || identity), 'success');
                 setTimeout(closeAuthModal, 900);
             } catch (e) {
                 showAuthMsg('Error al iniciar sesión: ' + e.message, 'error');

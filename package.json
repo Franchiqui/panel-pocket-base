@@ -1,7 +1,7 @@
 {
   "name": "panel-pocket-base",
   "productName": "Panel Pocket Base",
-  "version": "1.0.9",
+  "version": "1.3.0",
   "author": "exchi",
   "main": "main.cjs",
   "build": {
@@ -14,6 +14,7 @@
     "files": [
       "index.html",
       "main.cjs",
+      "preload.cjs",
       "nuevo_logo.png"
     ],
     "extraResources": [
