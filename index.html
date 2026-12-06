@@ -296,9 +296,28 @@
             color: var(--text-main);
         }
         .backup-banner .btn {
-            margin-left: auto;
             padding: 6px 12px;
             font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+        /* Dónde está guardada la base local (ruta en el disco) */
+        .backup-banner-ruta {
+            font-family: ui-monospace, Consolas, monospace;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 3px 8px;
+            max-width: 42%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            min-width: 0;
+        }
+        .backup-banner-acciones {
+            margin-left: auto;
+            display: flex;
+            gap: 8px;
             flex-shrink: 0;
         }
         /* Variante verde: base local propia (editable), no copia de solo lectura */
@@ -362,6 +381,79 @@
             font-size: 0.75rem;
             color: var(--text-muted);
             margin-top: 2px;
+        }
+        .base-local-ruta {
+            font-family: ui-monospace, Consolas, monospace;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+            max-width: 520px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Lista de colecciones para exportar (casillas) */
+        .lista-colecciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 18px;
+            max-height: 180px;
+            overflow-y: auto;
+            padding: 4px 0;
+        }
+        .chk-coleccion {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+        .chk-coleccion input[type="checkbox"] {
+            width: 15px;
+            height: 15px;
+            padding: 0;
+            margin: 0;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+        /* Vista previa del esquema de las colecciones marcadas */
+        .vista-esquema {
+            margin-top: 16px;
+        }
+        .vista-esquema-cabecera {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 6px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+        .vista-esquema-cuenta {
+            color: var(--text-main);
+            font-size: 0.78rem;
+            background: var(--bg-surface-hover);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1px 8px;
+        }
+        .vista-esquema-json {
+            margin: 0;
+            padding: 12px;
+            max-height: 260px;
+            overflow: auto;
+            background: var(--bg-body);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-family: ui-monospace, Consolas, monospace;
+            font-size: 0.75rem;
+            line-height: 1.45;
+            color: var(--text-muted);
+            white-space: pre;
+            tab-size: 2;
         }
 
         /* Velo mientras se abre/cierra un backup (descomprimir + arrancar PB) */
@@ -479,6 +571,46 @@
             max-width: none;
             min-width: 200px;
         }
+        /* Casilla de selección múltiple (primera columna de la tabla) */
+        .records-table .col-check {
+            width: 38px;
+            min-width: 38px;
+            max-width: 38px;
+            text-align: center;
+            padding: 10px 4px 10px 12px;
+        }
+        .records-table .col-check input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+            padding: 0;
+            margin: 0;
+            cursor: pointer;
+            accent-color: var(--primary);
+            vertical-align: middle;
+        }
+        /* Barra que aparece al marcar registros: acciones en bloque */
+        .barra-seleccion {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+            background: rgba(14, 165, 233, 0.08);
+            border: 1px solid rgba(14, 165, 233, 0.3);
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: var(--text-main);
+        }
+        .barra-seleccion.visible {
+            display: flex;
+        }
+        .barra-seleccion .btn {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+        .barra-seleccion .btn-danger {
+            margin-left: auto;
+        }
 
         .status-badge {
             padding: 4px 10px;
@@ -573,6 +705,51 @@
         input:focus, select:focus, textarea:focus {
             outline: none;
             border-color: var(--primary);
+        }
+
+        /* Campo de contraseña con el ojo para mostrarla u ocultarla */
+        .campo-password {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .campo-password input {
+            padding-right: 42px;
+        }
+        .btn-ojo {
+            position: absolute;
+            right: 4px;
+            top: 50%;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.2s, background 0.2s;
+        }
+        .btn-ojo:hover {
+            color: var(--text-main);
+            background: var(--bg-surface-hover);
+        }
+        .btn-ojo svg {
+            width: 18px;
+            height: 18px;
+        }
+        .btn-ojo .ojo-cerrado {
+            display: none;
+        }
+        .btn-ojo.visible .ojo-abierto {
+            display: none;
+        }
+        .btn-ojo.visible .ojo-cerrado {
+            display: block;
         }
 
         /* Modal */
@@ -840,7 +1017,11 @@
         <div class="backup-banner" id="backup-banner">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.125em;flex-shrink:0"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
             <span id="backup-banner-text"></span>
-            <button class="btn btn-secondary" id="backup-banner-btn" onclick="cerrarModoLocal()">Cerrar</button>
+            <span class="backup-banner-ruta" id="backup-banner-ruta" style="display: none;"></span>
+            <div class="backup-banner-acciones">
+                <button class="btn btn-secondary" id="banner-abrir-carpeta" onclick="abrirCarpetaBaseActual()" style="display: none;" title="Abrir en el Explorador la carpeta de la base">Abrir carpeta</button>
+                <button class="btn btn-secondary" id="backup-banner-btn" onclick="cerrarModoLocal()">Cerrar</button>
+            </div>
         </div>
         <header class="header">
             <h1 class="header-title" id="page-title">Dashboard</h1>
@@ -882,7 +1063,7 @@
         <div class="loading-box">
             <div class="loading-spinner"></div>
             <div id="backup-loading-text" style="font-size: 0.95rem; font-weight: 500;">Abriendo el backup…</div>
-            <div style="margin-top: 8px; font-size: 0.8rem; color: var(--text-muted);">Se descomprime el archivo y se arranca una copia temporal de PocketBase. En backups grandes puede tardar un poco.</div>
+            <div id="backup-loading-sub" style="margin-top: 8px; font-size: 0.8rem; color: var(--text-muted);">Se descomprime el archivo y se arranca una copia temporal de PocketBase. En backups grandes puede tardar un poco.</div>
         </div>
     </div>
 
@@ -1021,15 +1202,20 @@
 
         if (EN_MODO_BACKUP) {
             // Todas las llamadas al API pasan por fetch, así que aquí se corta
-            // cualquier escritura. El login es un POST, pero no modifica nada:
-            // se deja pasar (si no, el panel no podría ni listar colecciones).
+            // cualquier escritura sobre la base que se está viendo. El login es un
+            // POST, pero no modifica nada: se deja pasar. Las escrituras hacia
+            // OTRAS bases (p. ej. pasar datos entre bases) sí se permiten.
             const fetchOriginal = window.fetch.bind(window);
+            const origenDe = (direccion) => {
+                try { return new URL(direccion).origin; } catch (e) { return ''; }
+            };
             window.fetch = (entrada, init) => {
                 const metodo = String((init && init.method) || (entrada && entrada.method) || 'GET').toUpperCase();
                 const url = typeof entrada === 'string' ? entrada : ((entrada && entrada.url) || '');
                 const soloLectura = metodo === 'GET' || metodo === 'HEAD' || metodo === 'OPTIONS';
                 const esLogin = /\/auth-with-password(\?|$)/.test(url) || /\/api\/files\/token\/?(\?|$)/.test(url);
-                if (soloLectura || esLogin) return fetchOriginal(entrada, init);
+                const esDeLaBaseVista = origenDe(url) === origenDe(PB_URL);
+                if (soloLectura || esLogin || !esDeLaBaseVista) return fetchOriginal(entrada, init);
                 avisarSoloLectura();
                 return Promise.resolve(new Response(JSON.stringify({ message: 'Modo backup: solo lectura' }), {
                     status: 403,
@@ -1574,6 +1760,139 @@
             }
         }
 
+        // --- SELECCIÓN MÚLTIPLE DE REGISTROS (casillas + borrado en bloque) ---
+        // La casilla maestra de la cabecera marca/desmarca todas las filas y, en
+        // cuanto hay alguna marcada, aparece la barra con las acciones en bloque.
+        let seleccionRegistros = new Set();
+        let seleccionColeccion = '';
+        let seleccionColeccionNombre = '';
+
+        // Al pintar una tabla nueva se empieza sin nada marcado
+        function reiniciarSeleccion(collectionId, collectionName) {
+            seleccionRegistros = new Set();
+            seleccionColeccion = collectionId || '';
+            seleccionColeccionNombre = collectionName || '';
+        }
+
+        // En la vista de un backup sin tocar (solo lectura) no se puede borrar: sin casillas
+        function celdaCheckTodos() {
+            if (EN_MODO_BACKUP) return '';
+            return '<th class="col-check"><input type="checkbox" id="check-todos" onchange="alternarTodosRegistros(this.checked)" title="Seleccionar todos" aria-label="Seleccionar todos"></th>';
+        }
+
+        function celdaCheckRegistro(id) {
+            if (EN_MODO_BACKUP) return '';
+            return `<td class="col-check"><input type="checkbox" class="check-registro" data-id="${id}" onchange="alternarRegistro('${id}', this.checked)" aria-label="Seleccionar registro"></td>`;
+        }
+
+        function barraSeleccionHtml() {
+            if (EN_MODO_BACKUP) return '';
+            return `<div class="barra-seleccion" id="barra-seleccion">
+                        <span id="seleccion-texto">0 registros seleccionados</span>
+                        <button class="btn btn-danger" id="boton-borrar-seleccion" onclick="borrarSeleccionados()">Borrar seleccionados</button>
+                        <button class="btn btn-secondary" onclick="limpiarSeleccion()">Quitar selección</button>
+                    </div>`;
+        }
+
+        function alternarRegistro(id, marcado) {
+            if (marcado) seleccionRegistros.add(id);
+            else seleccionRegistros.delete(id);
+            sincronizarCheckTodos();
+            actualizarBarraSeleccion();
+        }
+
+        function alternarTodosRegistros(marcado) {
+            document.querySelectorAll('.check-registro').forEach((casilla) => {
+                casilla.checked = marcado;
+                if (marcado) seleccionRegistros.add(casilla.dataset.id);
+                else seleccionRegistros.delete(casilla.dataset.id);
+            });
+            actualizarBarraSeleccion();
+        }
+
+        // La casilla de la cabecera refleja el estado de las filas (incluido el «a medias»)
+        function sincronizarCheckTodos() {
+            const maestro = document.getElementById('check-todos');
+            if (!maestro) return;
+            const total = document.querySelectorAll('.check-registro').length;
+            const marcados = document.querySelectorAll('.check-registro:checked').length;
+            maestro.checked = total > 0 && marcados === total;
+            maestro.indeterminate = marcados > 0 && marcados < total;
+        }
+
+        function actualizarBarraSeleccion() {
+            const barra = document.getElementById('barra-seleccion');
+            if (!barra) return;
+            const cuantos = seleccionRegistros.size;
+            const texto = document.getElementById('seleccion-texto');
+            if (texto) texto.innerText = cuantos === 1 ? '1 registro seleccionado' : `${cuantos} registros seleccionados`;
+            barra.classList.toggle('visible', cuantos > 0);
+        }
+
+        function limpiarSeleccion() {
+            seleccionRegistros.clear();
+            document.querySelectorAll('.check-registro').forEach((casilla) => { casilla.checked = false; });
+            sincronizarCheckTodos();
+            actualizarBarraSeleccion();
+        }
+
+        // Borra uno a uno los registros marcados y repinta la tabla donde estabas
+        async function borrarSeleccionados() {
+            const ids = Array.from(seleccionRegistros);
+            const coleccion = seleccionColeccion;
+            const nombreColeccion = seleccionColeccionNombre;
+            if (ids.length === 0 || !coleccion) return;
+            if (!(await requireCollectionAccess(coleccion))) return;
+
+            const cuantos = ids.length === 1 ? '1 registro' : `${ids.length} registros`;
+            if (!confirm(`¿Borrar ${cuantos} de «${nombreColeccion || 'esta colección'}»?\n\nNo se puede deshacer.`)) return;
+
+            const boton = document.getElementById('boton-borrar-seleccion');
+            if (boton) {
+                boton.disabled = true;
+                boton.innerText = 'Borrando…';
+            }
+
+            let borrados = 0;
+            const errores = [];
+            try {
+                const headers = await getAuthHeaders();
+                const baseUrl = PB_URL.replace(/\/+$/, "");
+                for (const id of ids) {
+                    try {
+                        const res = await fetch(`${baseUrl}/api/collections/${coleccion}/records/${id}`, {
+                            method: 'DELETE',
+                            headers: { 'Authorization': headers['Authorization'] }
+                        });
+                        // 404 = ya no estaba: se cuenta como hecho
+                        if (res.ok || res.status === 404) borrados++;
+                        else errores.push(`${id}: ${res.status} ${await res.text()}`);
+                    } catch (e) {
+                        errores.push(`${id}: ${e.message}`);
+                    }
+                }
+            } catch (e) {
+                if (boton) {
+                    boton.disabled = false;
+                    boton.innerText = 'Borrar seleccionados';
+                }
+                alert('No se pudieron borrar los registros:\n\n' + e.message);
+                return;
+            }
+
+            limpiarSeleccion();
+            if (errores.length > 0) {
+                alert(`Se borraron ${borrados} de ${ids.length}.\n\nNo se pudieron borrar ${errores.length}:\n` + errores.slice(0, 5).join('\n'));
+            }
+
+            // Repintar la tabla de donde venían (vista Registros o lista de la colección)
+            if (document.getElementById('record-col-selector')) {
+                await handleRecordCollectionChange(coleccion);
+            } else {
+                await viewCollectionRecords(coleccion, nombreColeccion);
+            }
+        }
+
         async function viewCollectionRecords(collectionId, collectionName) {
             // Solo las colecciones creadas por el propio usuario (o por el administrador)
             if (!(await requireCollectionAccess(collectionId))) return;
@@ -1683,6 +2002,7 @@
                     return value;
                 }
 
+                reiniciarSeleccion(collectionId, collectionName);
                 const html = `
                     <div class="card">
                         <div class="card-header">
@@ -1692,10 +2012,12 @@
                                 <button class="btn btn-primary" onclick="switchView('collections')">← Volver</button>
                             </div>
                         </div>
+                        ${barraSeleccionHtml()}
                         <div class="table-scroll">
                             <table class="records-table">
                                 <thead>
                                     <tr>
+                                        ${celdaCheckTodos()}
                                         ${columns.map(col => `<th>${col}</th>`).join('')}
                                         <th>Acciones</th>
                                     </tr>
@@ -1703,6 +2025,7 @@
                                 <tbody>
                                                                          ${records.map(r => `
                                          <tr>
+                                             ${celdaCheckRegistro(r.id)}
                                              ${columns.map(col => col === 'id' ? `<td>${renderIdCell(r.id)}</td>` : `<td>${renderValue(r[col], fieldTypes[col], col, r)}</td>`).join('')}
                                             <td style="display: flex; align-items: center; gap: 8px;">
                                                 <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 0.8rem;" onclick="viewRecordDetail('${r.id}', '${collectionId}')"><svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.125em"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></button>
@@ -1717,6 +2040,7 @@
                     </div>
                 `;
                 container.innerHTML = html;
+                actualizarBarraSeleccion();
             } catch (e) {
                 container.innerHTML = `<div class="empty-state">Error: ${e.message}</div>`;
             }
@@ -2002,15 +2326,18 @@
                     return value;
                 };
 
+                reiniciarSeleccion(collectionId, collectionName);
                 displayArea.innerHTML = `
+                    ${barraSeleccionHtml()}
                     <div class="table-scroll" style="margin-top: 20px;">
                         <table class="records-table">
                             <thead>
-                                <tr>${columns.map(col => `<th>${col}</th>`).join('')}<th>Acciones</th></tr>
+                                <tr>${celdaCheckTodos()}${columns.map(col => `<th>${col}</th>`).join('')}<th>Acciones</th></tr>
                             </thead>
                             <tbody>
                                                                  ${records.map(r => `
                                      <tr>
+                                         ${celdaCheckRegistro(r.id)}
                                          ${columns.map(col => col === 'id' ? `<td>${renderIdCell(r.id)}</td>` : `<td>${renderValue(r[col], fieldTypes[col], col, r)}</td>`).join('')}
                                         <td style="display: flex; align-items: center; gap: 8px;">
                                             <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 0.8rem;" onclick="viewRecordDetail('${r.id}', '${collectionId}')"><svg viewBox="0 0 24 24" fill="none" stroke="var(--primary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:1em;height:1em;vertical-align:-0.125em"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg></button>
@@ -2023,6 +2350,7 @@
                         </table>
                     </div>
                 `;
+                actualizarBarraSeleccion();
             } catch (e) {
                 displayArea.innerHTML = `<div class="empty-state">Error: ${e.message}</div>`;
             }
@@ -2088,6 +2416,22 @@
                 ? savedConfigs
                 : [...savedConfigs, { url: config.url, user: config.user, pass: config.pass }];
 
+            // Bases locales: alimentan el selector «Iniciar con» y la tarjeta de abajo
+            if (window.panelBases) {
+                try {
+                    const bases = await window.panelBases.listar();
+                    basesLocalesCache = Array.isArray(bases) ? bases : [];
+                } catch (e) {
+                    basesLocalesCache = [];
+                }
+            } else {
+                basesLocalesCache = [];
+            }
+            const inicioGuardado = localStorage.getItem('pb_iniciar_con') || '';
+            const opcionesInicio = basesLocalesCache
+                .map(b => `<option value="${b.id}" ${b.id === inicioGuardado ? 'selected' : ''}>${escaparHtml(b.nombre)}${b.activa ? ' (en uso)' : ''}</option>`)
+                .join('');
+
             const html = `
                 <div class="card">
                     <div class="card-header">
@@ -2109,11 +2453,17 @@
                         </div>
                         <div class="form-group">
                             <label>Usuario Admin</label>
-                            <input type="text" id="set-user" value="${config.user}">
+                            <input type="text" id="set-user" value="${escaparHtml(config.user)}">
                         </div>
                         <div class="form-group">
                             <label>Contraseña</label>
-                            <input type="password" id="set-pass" value="${config.pass}">
+                            <div class="campo-password">
+                                <input type="password" id="set-pass" value="${escaparHtml(config.pass)}">
+                                <button type="button" class="btn-ojo" id="set-pass-ojo" onclick="alternarVerPassword('set-pass', this)" title="Mostrar la contraseña" aria-label="Mostrar la contraseña">
+                                    <svg class="ojo-abierto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                    <svg class="ojo-cerrado" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 8 10 8a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 13s3 8 10 8a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" x2="22" y1="2" y2="22"/></svg>
+                                </button>
+                            </div>
                         </div>
                         <div class="form-group">
                             <label>Estado del Sistema</label>
@@ -2121,21 +2471,50 @@
                                 ${connectionStatus}
                             </div>
                         </div>
+                        <div class="form-group" style="grid-column: 1 / -1;">
+                            <label>Iniciar con</label>
+                            <select id="set-inicio" onchange="cambiarBaseDeInicio(this.value)">
+                                <option value="normal" ${(!inicioGuardado || inicioGuardado === 'normal') ? 'selected' : ''}>Base de datos normal (la de arriba)</option>
+                                ${opcionesInicio}
+                            </select>
+                            <small style="color: var(--text-muted); font-size: 0.75rem; display: block; margin-top: 6px;">Con qué base de datos arranca la app. Se aplica la próxima vez que la abras.</small>
+                        </div>
                     </div>
                 </div>
             `;
             // Debajo, las bases locales creadas a partir de backups (si las hay)
-            let basesHtml = '';
-            if (window.panelBases) {
-                try {
-                    const bases = await window.panelBases.listar();
-                    basesLocalesCache = Array.isArray(bases) ? bases : [];
-                } catch (e) {
-                    basesLocalesCache = [];
-                }
-                basesHtml = tarjetaBasesLocales(basesLocalesCache);
+            const basesHtml = window.panelBases ? tarjetaBasesLocales(basesLocalesCache) : '';
+
+            // Colecciones de esta base: alimentan la tarjeta de exportar/importar
+            try {
+                coleccionesExportCache = await fetchCollectionsList();
+            } catch (e) {
+                coleccionesExportCache = [];
             }
-            container.innerHTML = html + basesHtml;
+
+            container.innerHTML = html + basesHtml + tarjetaEsquemas() + tarjetaTransferencia();
+            actualizarVistaEsquema();
+            cargarColeccionesOrigen();
+        }
+
+        // Guarda con qué base arranca la app ('' = la base de datos normal)
+        function cambiarBaseDeInicio(valor) {
+            if (valor) localStorage.setItem('pb_iniciar_con', valor);
+            else localStorage.removeItem('pb_iniciar_con');
+        }
+
+        // Muestra u oculta el contenido de un campo de contraseña (el ojo)
+        function alternarVerPassword(idInput, boton) {
+            const input = document.getElementById(idInput);
+            if (!input) return;
+            const oculta = input.type === 'password';
+            input.type = oculta ? 'text' : 'password';
+            if (boton) {
+                boton.classList.toggle('visible', oculta);
+                const texto = oculta ? 'Ocultar la contraseña' : 'Mostrar la contraseña';
+                boton.title = texto;
+                boton.setAttribute('aria-label', texto);
+            }
         }
 
         // --- Bases locales (creadas a partir de un backup) ---
@@ -2149,6 +2528,7 @@
                         <div style="min-width: 0;">
                             <div class="base-local-nombre">${escaparHtml(b.nombre)}${b.activa ? ' <span class="status-badge status-active">en uso</span>' : ''}</div>
                             <div class="base-local-meta">Creada el ${escaparHtml(String(b.creado || '').slice(0, 10) || '—')}</div>
+                            <div class="base-local-ruta" title="${escaparHtml(b.ruta || '')}">${escaparHtml(b.ruta || '')}</div>
                         </div>
                         <div style="display: flex; gap: 8px; flex-shrink: 0;">
                             <button class="btn btn-primary" onclick="abrirBaseLocalPorId('${b.id}')">Abrir</button>
@@ -2206,11 +2586,941 @@
                     location.reload();
                     return;
                 }
+                // Si era la base de arranque, se deja de intentar abrirla
+                if (localStorage.getItem('pb_iniciar_con') === id) localStorage.removeItem('pb_iniciar_con');
                 mostrarCargandoBackup(false);
                 renderSettings();
             } catch (e) {
                 mostrarCargandoBackup(false);
                 alert('No se pudo eliminar la base local: ' + e.message);
+            }
+        }
+
+        // --- EXPORTAR / IMPORTAR COLECCIONES (formato nativo de PocketBase) ---
+        // El export es el mismo JSON que da PocketBase: un array con cada colección
+        // (id, tipo, campos, índices y reglas). El import usa /api/collections/import,
+        // que crea o actualiza por id/nombre sin borrar lo que no venga en el JSON.
+        let coleccionesExportCache = [];
+
+        function tarjetaEsquemas() {
+            const visibles = (coleccionesExportCache || []).filter((c) => !c.system);
+            const casillas = visibles.length === 0
+                ? '<div class="base-local-meta">No hay colecciones que exportar en esta base.</div>'
+                : visibles.map((c) => `
+                    <label class="chk-coleccion">
+                        <input type="checkbox" class="chk-export" value="${c.id}" checked onchange="actualizarVistaEsquema()">
+                        <span>${escaparHtml(c.name)}</span>
+                    </label>`).join('');
+
+            return `
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Exportar / importar colecciones</h3>
+                    </div>
+
+                    <label style="margin-bottom: 10px;">Exportar (esquema en el formato de PocketBase)</label>
+                    <div class="lista-colecciones" id="lista-exportar">${casillas}</div>
+                    <label class="chk-coleccion" style="margin-top: 10px;">
+                        <input type="checkbox" id="exportar-archivos">
+                        <span>Incluir los archivos subidos (base64: el JSON pesa bastante más)</span>
+                    </label>
+                    <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
+                        <button class="btn btn-secondary" onclick="marcarTodasExport(true)">Marcar todas</button>
+                        <button class="btn btn-secondary" onclick="marcarTodasExport(false)">Ninguna</button>
+                        <button class="btn btn-primary" onclick="exportarColeccionesSeleccionadas()">Exportar esquema</button>
+                        <button class="btn btn-primary" onclick="exportarColeccionesConRegistros()">Exportar con registros</button>
+                    </div>
+                    <small style="color: var(--text-muted); font-size: 0.75rem; display: block; margin-top: 8px;">
+                        «Exportar esquema» descarga solo la estructura de las colecciones marcadas.
+                        «Exportar con registros» añade además sus datos; si marcas «Incluir los archivos subidos»,
+                        también las imágenes/PDFs van dentro del JSON (en base64). Sin marcar, es mucho más ligero.
+                    </small>
+
+                    <div class="vista-esquema">
+                        <div class="vista-esquema-cabecera">
+                            <span>Esquema de lo marcado <span class="vista-esquema-cuenta" id="vista-esquema-cuenta"></span></span>
+                            <button class="btn btn-secondary" style="padding: 4px 10px; font-size: 0.78rem;" onclick="copiarEsquemaSeleccionado(this)">Copiar</button>
+                        </div>
+                        <pre class="vista-esquema-json" id="vista-esquema-json"></pre>
+                    </div>
+
+                    <div style="border-top: 1px solid var(--border); margin-top: 20px; padding-top: 18px;">
+                        <label style="margin-bottom: 8px;">Importar: pega el JSON del esquema (una o varias colecciones)</label>
+                        <textarea id="importar-esquema" rows="8" spellcheck="false" placeholder='[{"name": "mi_coleccion", "type": "base", "fields": [{"name": "titulo", "type": "text"}]}]' style="width: 100%; font-family: monospace; font-size: 0.8rem; resize: vertical;"></textarea>
+                        <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
+                            <button class="btn btn-secondary" onclick="cargarEsquemaDesdeArchivo()">Cargar desde archivo…</button>
+                            <button class="btn btn-primary" id="boton-importar-esquema" onclick="importarColeccionesDesdeTexto()">Importar colecciones</button>
+                        </div>
+                        <small style="color: var(--text-muted); font-size: 0.75rem; display: block; margin-top: 8px;">
+                            Acepta una lista de colecciones, un objeto con «collections», el esquema de una sola,
+                            o el JSON completo de «Exportar con registros» (entonces carga también sus datos y,
+                            si el JSON los trae, sus archivos).
+                            Se crean o actualizan por id o nombre y no se borra nada que no venga en el JSON.
+                            Si alguna usa relaciones, incluye también las colecciones relacionadas.
+                            Los usuarios se crean con una contraseña provisional nueva.
+                        </small>
+                    </div>
+                </div>`;
+        }
+
+        function marcarTodasExport(marcar) {
+            document.querySelectorAll('.chk-export').forEach((casilla) => { casilla.checked = !!marcar; });
+            actualizarVistaEsquema();
+        }
+
+        // Pinta el esquema (el JSON que se exportaría) de las colecciones marcadas
+        function actualizarVistaEsquema() {
+            const destino = document.getElementById('vista-esquema-json');
+            if (!destino) return;
+            const ids = Array.from(document.querySelectorAll('.chk-export:checked')).map((c) => c.value);
+            const elegidas = (coleccionesExportCache || []).filter((c) => ids.includes(c.id));
+            const cuenta = document.getElementById('vista-esquema-cuenta');
+            if (cuenta) cuenta.textContent = elegidas.length === 1 ? '1 colección' : `${elegidas.length} colecciones`;
+            if (elegidas.length === 0) {
+                destino.textContent = 'Marca alguna colección para ver aquí su esquema.';
+                return;
+            }
+            destino.textContent = JSON.stringify(elegidas, null, 2);
+        }
+
+        async function copiarEsquemaSeleccionado(boton) {
+            const destino = document.getElementById('vista-esquema-json');
+            if (!destino) return;
+            try {
+                await copiarTexto(destino.textContent || '');
+                if (boton) {
+                    const original = boton.innerText;
+                    boton.innerText = 'Copiado';
+                    setTimeout(() => { boton.innerText = original; }, 1200);
+                }
+            } catch (e) {
+                alert('No se pudo copiar al portapapeles:\n\n' + e.message);
+            }
+        }
+
+        // Portapapeles, con respaldo por si navigator.clipboard no está disponible
+        async function copiarTexto(texto) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                try {
+                    await navigator.clipboard.writeText(texto);
+                    return;
+                } catch (e) {
+                    /* se prueba el respaldo de abajo */
+                }
+            }
+            const area = document.createElement('textarea');
+            area.value = texto;
+            area.style.position = 'fixed';
+            area.style.top = '-1000px';
+            area.style.opacity = '0';
+            document.body.appendChild(area);
+            area.select();
+            const copiado = document.execCommand && document.execCommand('copy');
+            document.body.removeChild(area);
+            if (!copiado) throw new Error('El portapapeles no está disponible en este equipo.');
+        }
+
+        async function exportarColeccionesSeleccionadas() {
+            const ids = Array.from(document.querySelectorAll('.chk-export:checked')).map((c) => c.value);
+            if (ids.length === 0) {
+                alert('Selecciona al menos una colección para exportar.');
+                return;
+            }
+            const elegidas = (coleccionesExportCache || []).filter((c) => ids.includes(c.id));
+            if (elegidas.length === 0) {
+                alert('No se pudieron leer las colecciones seleccionadas.');
+                return;
+            }
+            const nombre = elegidas.length === 1
+                ? `esquema_${elegidas[0].name}.json`
+                : `esquemas_pocketbase_${new Date().toISOString().split('T')[0]}.json`;
+            triggerBrowserDownload(
+                new Blob([JSON.stringify(elegidas, null, 2)], { type: 'application/json' }),
+                nombre
+            );
+        }
+
+        async function cargarEsquemaDesdeArchivo() {
+            if (!window.panelEsquemas) {
+                alert('Cargar archivos solo funciona dentro de la app de escritorio.\n\nPega el JSON en el cuadro de texto.');
+                return;
+            }
+            try {
+                const res = await window.panelEsquemas.elegirArchivo();
+                if (!res || res.cancelado) return;
+                if (!res.ok) {
+                    alert('No se pudo leer el archivo:\n\n' + (res.error || 'error desconocido'));
+                    return;
+                }
+                const area = document.getElementById('importar-esquema');
+                if (area) area.value = res.contenido;
+            } catch (e) {
+                alert('No se pudo leer el archivo: ' + e.message);
+            }
+        }
+
+        // Vale un array de colecciones, { collections: [...] } o una sola colección
+        function normalizarColeccionesImportadas(texto) {
+            const datos = JSON.parse(texto);
+            if (Array.isArray(datos)) return datos;
+            if (datos && Array.isArray(datos.collections)) return datos.collections;
+            if (datos && typeof datos === 'object' && datos.name) return [datos];
+            throw new Error('El JSON no parece una colección ni una lista de colecciones de PocketBase.');
+        }
+
+        // Exporta esquema + registros en un solo JSON. Los archivos subidos no van
+        // dentro (son binarios): para eso está el backup.
+        async function exportarColeccionesConRegistros() {
+            const ids = Array.from(document.querySelectorAll('.chk-export:checked')).map((c) => c.value);
+            if (ids.length === 0) {
+                alert('Selecciona al menos una colección para exportar.');
+                return;
+            }
+            const elegidas = (coleccionesExportCache || []).filter((c) => ids.includes(c.id));
+            if (elegidas.length === 0) {
+                alert('No se pudieron leer las colecciones seleccionadas.');
+                return;
+            }
+            const casillaArchivos = document.getElementById('exportar-archivos');
+            const conArchivos = !!(casillaArchivos && casillaArchivos.checked);
+
+            mostrarCargandoBackup(true, 'Leyendo registros…', conArchivos
+                ? 'Se leen los registros y luego sus archivos (se guardan en base64).'
+                : 'Se recorren las colecciones marcadas página a página.');
+            try {
+                const headers = await getAuthHeaders();
+                const baseUrl = PB_URL.replace(/\/+$/, "");
+                const salida = {
+                    formato: 'panel-pocket-base/colecciones-con-registros',
+                    version: 2,
+                    exportado: new Date().toISOString(),
+                    collections: elegidas,
+                    records: [],
+                    files: []
+                };
+
+                for (const col of elegidas) {
+                    const items = [];
+                    let page = 1;
+                    let totalPaginas = 1;
+                    do {
+                        const res = await fetch(`${baseUrl}/api/collections/${col.id}/records?perPage=500&page=${page}`, {
+                            headers: { 'Authorization': headers['Authorization'] },
+                            cache: 'no-cache'
+                        });
+                        if (!res.ok) throw new Error(`${col.name}: ${res.status} ${await res.text()}`);
+                        const datos = await res.json();
+                        const lote = Array.isArray(datos.items) ? datos.items : (Array.isArray(datos) ? datos : []);
+                        items.push(...lote);
+                        totalPaginas = Number(datos.totalPages) || 1;
+                        page++;
+                    } while (page <= totalPaginas);
+                    salida.records.push({ collectionId: col.id, collectionName: col.name, items });
+                }
+
+                // Archivos subidos: se descargan y se guardan en base64 dentro del JSON
+                let bytesArchivos = 0;
+                if (conArchivos) {
+                    const tiposPorColeccion = new Map();
+                    for (const col of elegidas) {
+                        const tipos = {};
+                        getCollectionFields(col).forEach((f) => { tipos[f.name] = f.type; });
+                        tiposPorColeccion.set(col.id, tipos);
+                    }
+
+                    for (const bloque of salida.records) {
+                        const tipos = tiposPorColeccion.get(bloque.collectionId) || {};
+                        const camposArchivo = Object.keys(tipos).filter((n) => tipos[n] === 'file' || tipos[n] === 'image');
+                        if (camposArchivo.length === 0) continue;
+
+                        for (const item of bloque.items) {
+                            for (const campo of camposArchivo) {
+                                const valor = item[campo];
+                                if (!valor) continue;
+                                const nombres = Array.isArray(valor) ? valor : [valor];
+                                for (const nombre of nombres) {
+                                    if (!nombre || typeof nombre !== 'string') continue;
+                                    mostrarCargandoBackup(true, 'Leyendo archivos…', `${bloque.collectionName} · ${nombre}`);
+                                    try {
+                                        const url = `${baseUrl}/api/files/${bloque.collectionId}/${item.id}/${encodeURIComponent(nombre)}`;
+                                        const res = await fetch(url, { headers: { 'Authorization': headers['Authorization'] } });
+                                        if (!res.ok) continue;
+                                        const blob = await res.blob();
+                                        bytesArchivos += blob.size;
+                                        salida.files.push({
+                                            collectionId: bloque.collectionId,
+                                            recordId: item.id,
+                                            field: campo,
+                                            nombre,
+                                            tipo: blob.type || 'application/octet-stream',
+                                            base64: await blobABase64(blob)
+                                        });
+                                    } catch (e) {
+                                        /* un archivo que falle se omite sin romper la exportación */
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                const nombre = conArchivos
+                    ? `datos_con_archivos_${new Date().toISOString().split('T')[0]}.json`
+                    : `datos_pocketbase_${new Date().toISOString().split('T')[0]}.json`;
+                triggerBrowserDownload(new Blob([JSON.stringify(salida, null, 2)], { type: 'application/json' }), nombre);
+
+                const totalRegistros = salida.records.reduce((n, b) => n + b.items.length, 0);
+                let mensaje = `Exportadas ${elegidas.length} coleccion(es) con ${totalRegistros} registro(s).`;
+                if (conArchivos) {
+                    mensaje += `\nArchivos incluidos: ${salida.files.length} (${(bytesArchivos / 1024 / 1024).toFixed(1)} MB).`;
+                } else {
+                    mensaje += '\n\nLos archivos subidos no van dentro: marca «Incluir los archivos subidos» o usa «Crear backup».';
+                }
+                alert(mensaje);
+            } catch (e) {
+                alert('No se pudieron exportar los registros:\n\n' + e.message);
+            } finally {
+                mostrarCargandoBackup(false);
+            }
+        }
+
+        // Blob <-> base64 (para meter archivos dentro del JSON)
+        async function blobABase64(blob) {
+            const bytes = new Uint8Array(await blob.arrayBuffer());
+            let binario = '';
+            const trozo = 0x8000;
+            for (let i = 0; i < bytes.length; i += trozo) {
+                binario += String.fromCharCode.apply(null, bytes.subarray(i, i + trozo));
+            }
+            return btoa(binario);
+        }
+
+        function base64ABlob(base64, tipo) {
+            const binario = atob(base64);
+            const bytes = new Uint8Array(binario.length);
+            for (let i = 0; i < binario.length; i++) bytes[i] = binario.charCodeAt(i);
+            return new Blob([bytes], { type: tipo || 'application/octet-stream' });
+        }
+
+        // Desde aquí: utilidades para importar también los registros
+
+        function esIdRegistroValido(id) {
+            return typeof id === 'string' && /^[a-zA-Z0-9]{15}$/.test(id);
+        }
+
+        // Contraseña provisional para las colecciones de tipo auth (los usuarios no
+        // guardan su contraseña en el JSON, así que se crean con una nueva)
+        function contrasenaProvisional() {
+            return 'Pb-' + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 10);
+        }
+
+        // Ordena las colecciones para que las relacionadas vayan antes que las que las usan
+        function ordenarPorDependencias(bloques, porId, porNombre) {
+            const clave = (b) => b.collectionId || b.collectionName;
+            const dependencias = new Map();
+
+            for (const bloque of bloques) {
+                const coleccion = porId.get(bloque.collectionId) || porNombre.get(bloque.collectionName);
+                const deps = new Set();
+                if (coleccion) {
+                    for (const campo of getCollectionFields(coleccion)) {
+                        if (campo.type !== 'relation') continue;
+                        const destino = campo.collectionId || (campo.options && campo.options.collectionId);
+                        if (!destino) continue;
+                        for (const otro of bloques) {
+                            if (otro === bloque) continue;
+                            const colOtro = porId.get(otro.collectionId) || porNombre.get(otro.collectionName);
+                            if (otro.collectionId === destino || (colOtro && colOtro.id === destino)) {
+                                deps.add(clave(otro));
+                            }
+                        }
+                    }
+                }
+                dependencias.set(clave(bloque), deps);
+            }
+
+            const orden = [];
+            const vistos = new Set();
+            const enCurso = new Set();
+            const visitar = (bloque) => {
+                const k = clave(bloque);
+                if (vistos.has(k) || enCurso.has(k)) return; // un ciclo se corta aquí
+                enCurso.add(k);
+                for (const dep of dependencias.get(k) || []) {
+                    const otro = bloques.find((b) => clave(b) === dep);
+                    if (otro) visitar(otro);
+                }
+                enCurso.delete(k);
+                vistos.add(k);
+                orden.push(bloque);
+            };
+            bloques.forEach(visitar);
+            return orden;
+        }
+
+        // Crea los registros del JSON en la base de destino (devuelve el resumen)
+        async function importarRegistros(bloques, headers, baseUrl) {
+            const res = await fetch(`${baseUrl}/api/collections?perPage=500`, {
+                headers: { 'Authorization': headers['Authorization'] },
+                cache: 'no-cache'
+            });
+            const datos = await res.json();
+            const lista = Array.isArray(datos.items) ? datos.items : (Array.isArray(datos) ? datos : []);
+            const porId = new Map(lista.map((c) => [c.id, c]));
+            const porNombre = new Map(lista.map((c) => [c.name, c]));
+
+            const orden = ordenarPorDependencias(bloques, porId, porNombre);
+            const total = bloques.reduce((n, b) => n + (Array.isArray(b.items) ? b.items.length : 0), 0);
+            const errores = [];
+            const mapaIds = new Map(); // id del JSON -> id creado (para subir sus archivos)
+            let creados = 0;
+            let hechos = 0;
+
+            for (const bloque of orden) {
+                const coleccion = porId.get(bloque.collectionId) || porNombre.get(bloque.collectionName);
+                if (!coleccion) {
+                    errores.push(`${bloque.collectionName || bloque.collectionId}: la colección no existe tras importar`);
+                    continue;
+                }
+                const tipos = {};
+                getCollectionFields(coleccion).forEach((f) => { tipos[f.name] = f.type; });
+                const esAuth = coleccion.type === 'auth';
+
+                for (const item of bloque.items || []) {
+                    hechos++;
+                    if (hechos % 20 === 0) {
+                        mostrarCargandoBackup(true, `Importando registros… ${hechos}/${total}`, 'Se crean uno a uno en la base de destino.');
+                    }
+
+                    const cuerpo = { ...item };
+                    delete cuerpo.collectionId;
+                    delete cuerpo.collectionName;
+                    delete cuerpo.expand;
+                    delete cuerpo.created;
+                    delete cuerpo.updated;
+                    delete cuerpo.tokenKey;
+                    // Los archivos no viajan en el JSON: se quitan para que no fallen
+                    Object.keys(cuerpo).forEach((clave) => {
+                        if (tipos[clave] === 'file' || tipos[clave] === 'image') delete cuerpo[clave];
+                    });
+                    if (esAuth) {
+                        delete cuerpo.password;
+                        delete cuerpo.passwordConfirm;
+                        cuerpo.password = contrasenaProvisional();
+                        cuerpo.passwordConfirm = cuerpo.password;
+                    }
+                    if (!esIdRegistroValido(cuerpo.id)) delete cuerpo.id;
+
+                    try {
+                        const r = await fetch(`${baseUrl}/api/collections/${coleccion.id}/records`, {
+                            method: 'POST',
+                            headers: { 'Authorization': headers['Authorization'], 'Content-Type': 'application/json' },
+                            body: JSON.stringify(cuerpo)
+                        });
+                        if (!r.ok) {
+                            let detalle = await r.text();
+                            try { detalle = JSON.parse(detalle).message || detalle; } catch (e) { /* texto tal cual */ }
+                            errores.push(`${coleccion.name} · ${item.id || '?'}: ${r.status} ${detalle}`);
+                        } else {
+                            creados++;
+                            // Se recuerda el id nuevo por si PocketBase no pudo conservar el original
+                            try {
+                                const creado = await r.json();
+                                if (item.id && creado && creado.id) mapaIds.set(item.id, creado.id);
+                            } catch (e) { /* sin id: los archivos se buscarán por el original */ }
+                        }
+                    } catch (e) {
+                        errores.push(`${coleccion.name} · ${item.id || '?'}: ${e.message}`);
+                    }
+                }
+            }
+
+            return { creados, total, errores, mapaIds };
+        }
+
+        // Sube los archivos del JSON a los registros ya creados (multipart)
+        async function aplicarArchivos(archivos, mapaIds, headers, baseUrl) {
+            const grupos = new Map();
+            for (const f of archivos) {
+                if (!f || !f.field || !f.base64) continue;
+                const clave = `${f.recordId}|${f.field}|${f.collectionId}`;
+                if (!grupos.has(clave)) grupos.set(clave, []);
+                grupos.get(clave).push(f);
+            }
+
+            let subidos = 0;
+            const errores = [];
+            let hechos = 0;
+            for (const lista of grupos.values()) {
+                hechos++;
+                const primero = lista[0];
+                const destino = mapaIds.get(primero.recordId) || primero.recordId;
+                mostrarCargandoBackup(true, 'Subiendo archivos…', `${primero.nombre} (${hechos}/${grupos.size})`);
+                const formulario = new FormData();
+                for (const f of lista) {
+                    formulario.append(f.field, base64ABlob(f.base64, f.tipo), f.nombre);
+                }
+                try {
+                    const r = await fetch(`${baseUrl}/api/collections/${primero.collectionId}/records/${destino}`, {
+                        method: 'PATCH',
+                        headers: { 'Authorization': headers['Authorization'] },
+                        body: formulario
+                    });
+                    if (r.ok) subidos += lista.length;
+                    else errores.push(`${primero.nombre}: ${r.status} ${(await r.text()).slice(0, 80)}`);
+                } catch (e) {
+                    errores.push(`${primero.nombre}: ${e.message}`);
+                }
+            }
+            return { subidos, errores };
+        }
+
+        async function importarColeccionesDesdeTexto() {
+            if (EN_MODO_BACKUP) {
+                alert('Estás viendo un backup (solo lectura): aquí no se pueden importar colecciones.\n\nAbre tu base de datos normal o una base local para importar.');
+                return;
+            }
+            const area = document.getElementById('importar-esquema');
+            const texto = area ? area.value.trim() : '';
+            if (!texto) {
+                alert('Pega antes el JSON del esquema de la colección.');
+                return;
+            }
+
+            let datosCrudos;
+            try {
+                datosCrudos = JSON.parse(texto);
+            } catch (e) {
+                alert('JSON no válido:\n\n' + e.message);
+                return;
+            }
+
+            // ¿Es el JSON completo de «Exportar con registros»?
+            const completo = datosCrudos && !Array.isArray(datosCrudos)
+                && Array.isArray(datosCrudos.collections) && Array.isArray(datosCrudos.records);
+
+            let colecciones;
+            try {
+                colecciones = completo ? datosCrudos.collections : normalizarColeccionesImportadas(texto);
+            } catch (e) {
+                alert('JSON no válido:\n\n' + e.message);
+                return;
+            }
+            const bloquesRegistros = completo ? datosCrudos.records : [];
+            const archivos = completo && Array.isArray(datosCrudos.files) ? datosCrudos.files : [];
+
+            if (!Array.isArray(colecciones) || colecciones.length === 0) {
+                alert('El JSON no contiene ninguna colección.');
+                return;
+            }
+            const sinNombre = colecciones.findIndex((c) => !c || typeof c !== 'object' || !c.name);
+            if (sinNombre >= 0) {
+                alert(`La colección nº ${sinNombre + 1} del JSON no tiene el campo "name".`);
+                return;
+            }
+
+            const totalRegistros = bloquesRegistros.reduce((n, b) => n + (Array.isArray(b.items) ? b.items.length : 0), 0);
+            const nombres = colecciones.map((c) => c.name).join(', ');
+            let aviso = `Se van a importar ${colecciones.length} colección(es):\n\n${nombres}\n\n`;
+            if (totalRegistros > 0) aviso += `Con ${totalRegistros} registro(s)`;
+            if (archivos.length > 0) aviso += `${totalRegistros > 0 ? ' y' : 'Con'} ${archivos.length} archivo(s)`;
+            if (totalRegistros > 0 || archivos.length > 0) aviso += '.\n\n';
+            aviso += 'Se crean o actualizan por id o nombre; no se borra nada que no venga en el JSON. ¿Continuar?';
+            if (!confirm(aviso)) return;
+
+            const boton = document.getElementById('boton-importar-esquema');
+            if (boton) {
+                boton.disabled = true;
+                boton.innerText = 'Importando…';
+            }
+            mostrarCargandoBackup(true, 'Importando colecciones…', 'Se crean las colecciones y, si el JSON los trae, sus registros.');
+
+            try {
+                const headers = await getAuthHeaders();
+                const baseUrl = PB_URL.replace(/\/+$/, "");
+                const res = await fetch(`${baseUrl}/api/collections/import`, {
+                    method: 'PUT',
+                    headers: { 'Authorization': headers['Authorization'], 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ collections: colecciones, deleteMissing: false })
+                });
+                if (!res.ok) {
+                    let detalle = await res.text();
+                    try { detalle = JSON.stringify(JSON.parse(detalle), null, 2); } catch (e) { /* texto tal cual */ }
+                    throw new Error(`El servidor respondió ${res.status}:\n${detalle}`);
+                }
+
+                let resumen = `Colecciones importadas: ${colecciones.length}.`;
+                if (totalRegistros > 0) {
+                    const resultado = await importarRegistros(bloquesRegistros, headers, baseUrl);
+                    resumen += `\nRegistros importados: ${resultado.creados} de ${resultado.total}.`;
+                    if (resultado.errores.length > 0) {
+                        resumen += `\n\nNo se pudieron importar ${resultado.errores.length}:\n` + resultado.errores.slice(0, 8).join('\n');
+                    }
+                    if (archivos.length > 0) {
+                        const conArchivos = await aplicarArchivos(archivos, resultado.mapaIds, headers, baseUrl);
+                        resumen += `\nArchivos subidos: ${conArchivos.subidos} de ${archivos.length}.`;
+                        if (conArchivos.errores.length > 0) {
+                            resumen += `\n\nArchivos con problemas:\n` + conArchivos.errores.slice(0, 5).join('\n');
+                        }
+                    }
+                }
+
+                if (area) area.value = '';
+                mostrarCargandoBackup(false);
+                alert(resumen);
+                renderSidebarCollections();
+                renderSettings();
+            } catch (e) {
+                mostrarCargandoBackup(false);
+                alert('No se pudieron importar las colecciones:\n\n' + e.message);
+                if (boton) {
+                    boton.disabled = false;
+                    boton.innerText = 'Importar colecciones';
+                }
+            } finally {
+                mostrarCargandoBackup(false);
+            }
+        }
+
+        // --- PASAR DATOS ENTRE DOS BASES ---
+        // Las dos bases se arrancan a la vez (main.cjs) y se copia directamente de
+        // una a otra: sin archivos intermedios y con los archivos subidos incluidos.
+
+        // Configuración de la base «normal» (cuando el panel está en una base o en
+        // un backup, la real es la que quedó guardada antes de entrar)
+        function configuracionNormal() {
+            let previa = null;
+            try {
+                previa = JSON.parse(localStorage.getItem('pb_backup_prev') || 'null');
+            } catch (e) {
+                previa = null;
+            }
+            const url = String((previa && previa.url) || localStorage.getItem('pb_url') || 'http://127.0.0.1:9580').replace(/\/+$/, '');
+            return {
+                url,
+                email: (previa && previa.user) || localStorage.getItem('pb_user') || '',
+                password: (previa && previa.pass) || localStorage.getItem('pb_pass') || ''
+            };
+        }
+
+        async function authEn(url, email, password) {
+            const direccion = String(url || '').replace(/\/+$/, '');
+            const res = await fetch(`${direccion}/api/collections/_superusers/auth-with-password`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ identity: email, password })
+            });
+            if (!res.ok) throw new Error(`no se pudo entrar en ${direccion} (${res.status})`);
+            const datos = await res.json();
+            if (!datos.token) throw new Error(`sin credenciales válidas para ${direccion}`);
+            return datos.token;
+        }
+
+        // { url, token } de la base elegida en un desplegable ('normal' o id de base)
+        async function conexionDe(valor) {
+            if (valor === 'normal') {
+                const cfg = configuracionNormal();
+                return { url: cfg.url, token: await authEn(cfg.url, cfg.email, cfg.password) };
+            }
+            if (!window.panelBases) throw new Error('solo funciona dentro de la app de escritorio');
+            const res = await window.panelBases.conectar(valor);
+            if (!res || !res.ok) throw new Error((res && res.error) || 'no se pudo arrancar la base');
+            const url = String(res.url).replace(/\/+$/, '');
+            return { url, token: await authEn(url, res.email, res.password) };
+        }
+
+        function tarjetaTransferencia() {
+            const opciones = [
+                '<option value="normal">Base de datos normal</option>',
+                ...(basesLocalesCache || []).map((b) => `<option value="${b.id}">${escaparHtml(b.nombre)}</option>`)
+            ].join('');
+
+            return `
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Pasar colecciones o registros entre bases</h3>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <div class="form-group">
+                            <label>Desde (origen)</label>
+                            <select id="trans-origen" onchange="cargarColeccionesOrigen()">${opciones}</select>
+                        </div>
+                        <div class="form-group">
+                            <label>Hacia (destino)</label>
+                            <select id="trans-destino">${opciones}</select>
+                        </div>
+                        <div class="form-group">
+                            <label>Qué pasar</label>
+                            <select id="trans-modo">
+                                <option value="todo">Esquema y registros</option>
+                                <option value="esquema">Solo el esquema</option>
+                                <option value="registros">Solo los registros</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Archivos</label>
+                            <label class="chk-coleccion" style="margin-top: 10px;">
+                                <input type="checkbox" id="trans-archivos" checked>
+                                <span>Incluir los archivos subidos</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <label style="margin-bottom: 10px;">Colecciones del origen</label>
+                    <div class="lista-colecciones" id="trans-lista"><span class="base-local-meta">Conectando…</span></div>
+
+                    <div style="display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap;">
+                        <button class="btn btn-secondary" onclick="marcarTodasTrans(true)">Marcar todas</button>
+                        <button class="btn btn-secondary" onclick="marcarTodasTrans(false)">Ninguna</button>
+                        <button class="btn btn-primary" onclick="ejecutarTransferencia()">Pasar a la base de destino</button>
+                    </div>
+                    <small style="color: var(--text-muted); font-size: 0.75rem; display: block; margin-top: 8px;">
+                        Se arrancan las dos bases a la vez y se copia directamente, sin pasar por ningún archivo.
+                        En el destino se crea o actualiza lo que falte y no se borra nada.
+                        «Solo los registros» necesita que la colección ya exista en el destino.
+                    </small>
+                </div>`;
+        }
+
+        async function cargarColeccionesOrigen() {
+            const lista = document.getElementById('trans-lista');
+            const selector = document.getElementById('trans-origen');
+            if (!lista || !selector) return;
+            lista.innerHTML = '<span class="base-local-meta">Conectando con el origen…</span>';
+            try {
+                const { url, token } = await conexionDe(selector.value);
+                const res = await fetch(`${url}/api/collections?perPage=500`, {
+                    headers: { Authorization: token },
+                    cache: 'no-cache'
+                });
+                if (!res.ok) throw new Error(`el servidor respondió ${res.status}`);
+                const datos = await res.json();
+                const colecciones = (Array.isArray(datos.items) ? datos.items : []).filter((c) => !c.system);
+                lista.innerHTML = colecciones.length === 0
+                    ? '<span class="base-local-meta">Esa base no tiene colecciones.</span>'
+                    : colecciones.map((c) => `
+                        <label class="chk-coleccion">
+                            <input type="checkbox" class="chk-trans" value="${c.id}" checked>
+                            <span>${escaparHtml(c.name)}</span>
+                        </label>`).join('');
+            } catch (e) {
+                lista.innerHTML = `<span class="base-local-meta">No se pudo leer el origen: ${escaparHtml(e.message)}</span>`;
+            }
+        }
+
+        function marcarTodasTrans(marcar) {
+            document.querySelectorAll('.chk-trans').forEach((casilla) => { casilla.checked = !!marcar; });
+        }
+
+        // Copia los archivos del origen a los registros ya creados en el destino
+        async function aplicarArchivosDesdeOrigen(archivos, mapaIds, origen, destino) {
+            const grupos = new Map();
+            for (const f of archivos) {
+                const clave = `${f.recordId}|${f.field}|${f.collectionId}`;
+                if (!grupos.has(clave)) grupos.set(clave, []);
+                grupos.get(clave).push(f);
+            }
+
+            let subidos = 0;
+            const errores = [];
+            let hechos = 0;
+            for (const lista of grupos.values()) {
+                hechos++;
+                const primero = lista[0];
+                const destinoId = mapaIds.get(primero.recordId) || primero.recordId;
+                mostrarCargandoBackup(true, 'Copiando archivos…', `${hechos}/${grupos.size} · ${primero.nombre}`);
+
+                const formulario = new FormData();
+                let agregados = 0;
+                for (const f of lista) {
+                    try {
+                        const url = `${origen.url}/api/files/${f.collectionId}/${f.recordId}/${encodeURIComponent(f.nombre)}`;
+                        const res = await fetch(url, { headers: { Authorization: origen.token } });
+                        if (!res.ok) {
+                            errores.push(`${f.nombre}: no se pudo leer del origen (${res.status})`);
+                            continue;
+                        }
+                        formulario.append(f.field, await res.blob(), f.nombre);
+                        agregados++;
+                    } catch (e) {
+                        errores.push(`${f.nombre}: ${e.message}`);
+                    }
+                }
+                if (agregados === 0) continue;
+
+                try {
+                    const res = await fetch(`${destino.url}/api/collections/${primero.collectionId}/records/${destinoId}`, {
+                        method: 'PATCH',
+                        headers: { Authorization: destino.token },
+                        body: formulario
+                    });
+                    if (res.ok) subidos += agregados;
+                    else errores.push(`${primero.nombre}: ${res.status} ${(await res.text()).slice(0, 80)}`);
+                } catch (e) {
+                    errores.push(`${primero.nombre}: ${e.message}`);
+                }
+            }
+            return { subidos, errores };
+        }
+
+        // Hace la copia entre las dos bases y devuelve el resumen
+        async function transferirColecciones(opciones) {
+            const { origen, destino, ids, modo, conArchivos } = opciones;
+            const resumen = { colecciones: 0, creados: 0, totalRegistros: 0, archivos: 0, totalArchivos: 0, errores: [] };
+
+            const resCols = await fetch(`${origen.url}/api/collections?perPage=500`, {
+                headers: { Authorization: origen.token },
+                cache: 'no-cache'
+            });
+            if (!resCols.ok) throw new Error(`el origen respondió ${resCols.status}`);
+            const datos = await resCols.json();
+            const todas = Array.isArray(datos.items) ? datos.items : [];
+            const elegidas = todas.filter((c) => ids.includes(c.id));
+            if (elegidas.length === 0) throw new Error('no se encontraron las colecciones marcadas en el origen');
+
+            // 1) Esquema en el destino
+            if (modo === 'todo' || modo === 'esquema') {
+                mostrarCargandoBackup(true, 'Creando las colecciones…', `${elegidas.length} colección(es)`);
+                const res = await fetch(`${destino.url}/api/collections/import`, {
+                    method: 'PUT',
+                    headers: { Authorization: destino.token, 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ collections: elegidas, deleteMissing: false })
+                });
+                if (!res.ok) {
+                    let detalle = await res.text();
+                    try { detalle = JSON.parse(detalle).message || detalle; } catch (e) { /* texto tal cual */ }
+                    throw new Error(`el destino rechazó las colecciones (${res.status}): ${detalle}`);
+                }
+                resumen.colecciones = elegidas.length;
+            }
+
+            if (modo === 'esquema') return resumen;
+
+            // 2) Registros, página a página
+            const bloques = [];
+            for (const col of elegidas) {
+                const items = [];
+                let page = 1;
+                let totalPaginas = 1;
+                do {
+                    mostrarCargandoBackup(true, 'Leyendo registros…', `${col.name} · página ${page}`);
+                    const res = await fetch(`${origen.url}/api/collections/${col.id}/records?perPage=500&page=${page}`, {
+                        headers: { Authorization: origen.token },
+                        cache: 'no-cache'
+                    });
+                    if (!res.ok) {
+                        resumen.errores.push(`${col.name}: no se pudieron leer sus registros (${res.status})`);
+                        break;
+                    }
+                    const datosPagina = await res.json();
+                    items.push(...(Array.isArray(datosPagina.items) ? datosPagina.items : []));
+                    totalPaginas = Number(datosPagina.totalPages) || 1;
+                    page++;
+                } while (page <= totalPaginas);
+                bloques.push({ collectionId: col.id, collectionName: col.name, items });
+            }
+            resumen.totalRegistros = bloques.reduce((n, b) => n + b.items.length, 0);
+
+            mostrarCargandoBackup(true, 'Creando los registros…', `0/${resumen.totalRegistros}`);
+            const importado = await importarRegistros(bloques, { Authorization: destino.token }, destino.url);
+            resumen.creados = importado.creados;
+            resumen.errores.push(...importado.errores);
+
+            // 3) Archivos de esos registros
+            if (conArchivos) {
+                const tiposPorColeccion = new Map();
+                for (const col of elegidas) {
+                    const tipos = {};
+                    getCollectionFields(col).forEach((f) => { tipos[f.name] = f.type; });
+                    tiposPorColeccion.set(col.id, tipos);
+                }
+
+                const archivos = [];
+                for (const bloque of bloques) {
+                    const tipos = tiposPorColeccion.get(bloque.collectionId) || {};
+                    const campos = Object.keys(tipos).filter((n) => tipos[n] === 'file' || tipos[n] === 'image');
+                    if (campos.length === 0) continue;
+                    for (const item of bloque.items) {
+                        for (const campo of campos) {
+                            const valor = item[campo];
+                            if (!valor) continue;
+                            const nombres = Array.isArray(valor) ? valor : [valor];
+                            for (const nombre of nombres) {
+                                if (!nombre || typeof nombre !== 'string') continue;
+                                archivos.push({
+                                    collectionId: bloque.collectionId,
+                                    recordId: item.id,
+                                    field: campo,
+                                    nombre
+                                });
+                            }
+                        }
+                    }
+                }
+
+                resumen.totalArchivos = archivos.length;
+                if (archivos.length > 0) {
+                    const copiados = await aplicarArchivosDesdeOrigen(archivos, importado.mapaIds, origen, destino);
+                    resumen.archivos = copiados.subidos;
+                    resumen.errores.push(...copiados.errores);
+                }
+            }
+
+            return resumen;
+        }
+
+        async function ejecutarTransferencia() {
+            const origenSel = document.getElementById('trans-origen');
+            const destinoSel = document.getElementById('trans-destino');
+            if (!origenSel || !destinoSel) return;
+            if (!origenSel.value || !destinoSel.value) {
+                alert('Elige la base de origen y la de destino.');
+                return;
+            }
+            if (origenSel.value === destinoSel.value) {
+                alert('El origen y el destino tienen que ser bases distintas.');
+                return;
+            }
+            const ids = Array.from(document.querySelectorAll('.chk-trans:checked')).map((c) => c.value);
+            if (ids.length === 0) {
+                alert('Marca al menos una colección para pasar.');
+                return;
+            }
+            const modo = (document.getElementById('trans-modo') || {}).value || 'todo';
+            const conArchivos = !!(document.getElementById('trans-archivos') || {}).checked;
+
+            const nombreOrigen = origenSel.options[origenSel.selectedIndex].text;
+            const nombreDestino = destinoSel.options[destinoSel.selectedIndex].text;
+            const que = modo === 'registros'
+                ? 'Solo los registros'
+                : (modo === 'esquema' ? 'Solo el esquema' : 'Esquema y registros') + (conArchivos ? ' con sus archivos' : '');
+            if (!confirm(`Se van a pasar ${ids.length} colección(es) de «${nombreOrigen}» a «${nombreDestino}».\n\n${que}.\n\nNo se borra nada en el destino. ¿Continuar?`)) return;
+
+            mostrarCargandoBackup(true, 'Conectando con las bases…', 'Se comprueban el origen y el destino.');
+            try {
+                const origen = await conexionDe(origenSel.value);
+                const destino = await conexionDe(destinoSel.value);
+                const resumen = await transferirColecciones({ origen, destino, ids, modo, conArchivos });
+                mostrarCargandoBackup(false);
+
+                let texto = `Colecciones: ${resumen.colecciones}\nRegistros: ${resumen.creados} de ${resumen.totalRegistros}`;
+                if (conArchivos) texto += `\nArchivos: ${resumen.archivos} de ${resumen.totalArchivos}`;
+                if (resumen.errores.length > 0) {
+                    texto += `\n\nCon problemas (${resumen.errores.length}):\n` + resumen.errores.slice(0, 8).join('\n');
+                }
+                alert(texto);
+
+                // Si el destino es la base que se está viendo, se refresca
+                const esLaQueVemos = (destinoSel.value === 'normal' && !EN_BASE_LOCAL && !EN_MODO_BACKUP)
+                    || (EN_BASE_LOCAL && destinoSel.value === BASE_LOCAL.id);
+                if (esLaQueVemos) {
+                    renderSidebarCollections();
+                    renderSettings();
+                }
+            } catch (e) {
+                mostrarCargandoBackup(false);
+                alert('No se pudo completar la transferencia:\n\n' + e.message);
             }
         }
 
@@ -3833,18 +5143,24 @@
             }[c]));
         }
 
-        function mostrarCargandoBackup(visible, texto) {
+        const SUBTITULO_CARGA = 'Se descomprime el archivo y se arranca una copia temporal de PocketBase. En backups grandes puede tardar un poco.';
+
+        function mostrarCargandoBackup(visible, texto, subtitulo) {
             const capa = document.getElementById('backup-loading');
             if (!capa) return;
             const etiqueta = document.getElementById('backup-loading-text');
             if (etiqueta && texto) etiqueta.innerText = texto;
+            const sub = document.getElementById('backup-loading-sub');
+            if (sub) sub.innerText = subtitulo || SUBTITULO_CARGA;
             capa.classList.toggle('active', !!visible);
         }
 
-        // Antes de apuntar el panel al backup se guarda la configuración real,
-        // para devolverla tal cual al cerrarlo
+        // Antes de apuntar el panel a una base se guarda la configuración real,
+        // para devolverla tal cual al cerrarla
         function recordarConfiguracionReal() {
             if (localStorage.getItem('pb_backup_prev')) return;
+            // Si ya estamos apuntando a una base local, esa URL no es la «real»
+            if (localStorage.getItem('pb_base_local')) return;
             localStorage.setItem('pb_backup_prev', JSON.stringify({
                 url: localStorage.getItem('pb_url') || '',
                 user: localStorage.getItem('pb_user') || '',
@@ -3910,7 +5226,8 @@
             localStorage.setItem('pb_base_local', JSON.stringify({
                 id: res.id,
                 nombre: res.nombre || 'Base local',
-                url: res.url
+                url: res.url,
+                ruta: res.ruta || ''
             }));
             localStorage.removeItem('pb_backup_name');
             location.reload();
@@ -3999,6 +5316,19 @@
             });
         }
 
+        // Abre en el Explorador la carpeta donde está guardada la base local
+        async function abrirCarpetaBaseActual() {
+            if (!window.panelBases) return;
+            try {
+                const res = await window.panelBases.abrirCarpeta((BASE_LOCAL && BASE_LOCAL.id) || '');
+                if (!res || !res.ok) {
+                    alert('No se pudo abrir la carpeta:\n\n' + ((res && res.error) || 'error desconocido'));
+                }
+            } catch (e) {
+                alert('No se pudo abrir la carpeta: ' + e.message);
+            }
+        }
+
         // Cierra el modo activo (backup de solo lectura o base local) y vuelve a
         // la base de datos normal. La base local no se borra: solo se para.
         async function cerrarModoLocal(opciones) {
@@ -4039,19 +5369,69 @@
                         : `El backup <strong>${nombre}</strong> ya no está abierto (la app se reinició). Pulsa «Cerrar backup» para volver a la base real.`;
                 } else {
                     texto.innerHTML = esBase
-                        ? `Base local <strong>${nombre}</strong> · editable, se guarda en tu disco`
+                        ? `Base local <strong>${nombre}</strong> · editable`
                         : `Viendo el backup <strong>${nombre}</strong> · solo lectura`;
                 }
             }
+            // Ruta en el disco de la base local (para saber dónde está)
+            const rutaEl = document.getElementById('backup-banner-ruta');
+            const camino = esBase ? ((BASE_LOCAL && BASE_LOCAL.ruta) || '') : '';
+            if (rutaEl) {
+                rutaEl.textContent = camino;
+                rutaEl.title = camino ? `La base está aquí: ${camino}` : '';
+                rutaEl.style.display = camino ? '' : 'none';
+            }
+            const botonCarpeta = document.getElementById('banner-abrir-carpeta');
+            if (botonCarpeta) botonCarpeta.style.display = esBase ? '' : 'none';
             barra.classList.toggle('modo-base', esBase);
             barra.classList.add('visible');
             const boton = document.getElementById('backup-banner-btn');
             if (boton) boton.textContent = esBase ? 'Cerrar base' : 'Cerrar backup';
         }
 
-        // Arranque del modo backup/base local: franja, sin «+ Nueva Colección» y
-        // aviso si la copia ya no existe (por ejemplo, tras reiniciar la app)
-        (async function iniciarModoLocal() {
+        // Arranque de la app: primero la preferencia «Iniciar con» y después el
+        // modo en el que se quedó (franja, sin «+ Nueva Colección» y aviso si la
+        // copia ya no existe porque la app se reinició)
+        (async function iniciarAplicacion() {
+            // Solo en la primera carga de la sesión: así «Cerrar base» (que también
+            // recarga la página) no vuelve a abrirla nada más cerrarla
+            const primeraCarga = !sessionStorage.getItem('pb_inicio_aplicado');
+            if (primeraCarga) sessionStorage.setItem('pb_inicio_aplicado', '1');
+
+            const preferido = localStorage.getItem('pb_iniciar_con') || '';
+            // '' o 'normal' = la base de datos normal; si no, el id de una base local
+            const idPreferido = preferido && preferido !== 'normal' ? preferido : '';
+            if (primeraCarga) {
+                // Sin base elegida en «Iniciar con», la app arranca siempre con la
+                // base de datos normal (aunque la última sesión fuera una base local)
+                if (!idPreferido && (EN_BASE_LOCAL || EN_MODO_BACKUP)) {
+                    mostrarCargandoBackup(true, 'Abriendo la base de datos normal…');
+                    restaurarConfiguracionReal();
+                    location.reload();
+                    return;
+                }
+                if (idPreferido && window.panelBases && (!BASE_LOCAL || BASE_LOCAL.id !== idPreferido)) {
+                    mostrarCargandoBackup(true, 'Abriendo la base de inicio…');
+                    let res = null;
+                    try {
+                        res = await window.panelBases.abrir(idPreferido);
+                    } catch (e) {
+                        res = { ok: false, error: e.message };
+                    }
+                    if (res && res.ok) {
+                        usarBaseLocal(res); // guarda el modo y recarga la página
+                        return;
+                    }
+                    mostrarCargandoBackup(false);
+                    if (res && res.noExiste) {
+                        localStorage.removeItem('pb_iniciar_con');
+                        alert('La base de inicio ya no existe; la app usará la base de datos normal.');
+                    } else {
+                        alert('No se pudo abrir la base de inicio:\n\n' + ((res && res.error) || 'error desconocido'));
+                    }
+                }
+            }
+
             if (!EN_MODO_BACKUP && !EN_BASE_LOCAL) return;
             mostrarBarraModo(false);
             const botonNueva = document.querySelector('.btn-sidebar-add');
@@ -4075,6 +5455,13 @@
                     try {
                         const estado = await window.panelBases.estado();
                         vivo = !!(estado && estado.abierta && estado.id === BASE_LOCAL.id);
+                        // La ruta se refresca desde el proceso principal (por si el
+                        // marcador guardado es de una versión anterior)
+                        if (vivo && estado.ruta && estado.ruta !== BASE_LOCAL.ruta) {
+                            BASE_LOCAL.ruta = estado.ruta;
+                            localStorage.setItem('pb_base_local', JSON.stringify(BASE_LOCAL));
+                            mostrarBarraModo(false);
+                        }
                     } catch (e) {
                         vivo = false;
                     }

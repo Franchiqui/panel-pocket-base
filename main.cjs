@@ -86,6 +86,13 @@ async function arrancarPocketBase() {
    Al cerrar el backup se para ese servidor y se borra la copia. */
 
 const BACKUP_EMAIL = 'explorador@panel.local';
+
+// Administrador de las bases locales: con estas credenciales entra el panel y
+// con ellas se puede entrar también en la interfaz de PocketBase de esa base.
+const BASE_EMAIL = 'francisco@gmail.com';
+const BASE_PASSWORD = '1234512345';
+const CREDENCIALES_BASE = { email: BASE_EMAIL, password: BASE_PASSWORD };
+
 // El ZIP se descomprime en memoria: 1,5 GB de tope evita quedarse sin RAM.
 const BACKUP_MAX_ZIP = 1500 * 1024 * 1024;
 
@@ -326,17 +333,20 @@ function ejecutar(exe, args) {
 /**
  * Añade (o actualiza) en la copia un superusuario propio, para poder abrir el
  * panel con credenciales conocidas. No toca los superusuarios que ya hubiera.
+ * Sin `credenciales` se usa una cuenta interna con contraseña aleatoria (para
+ * las copias temporales de solo lectura); las bases locales usan las fijas.
  */
-async function crearSuperusuario(dataDir) {
+async function crearSuperusuario(dataDir, credenciales) {
   const exe = rutaPocketBase();
   if (!fs.existsSync(exe)) throw new Error('No encuentro pocketbase.exe junto a la app.');
-  const password = crypto.randomBytes(12).toString('base64url');
-  const resultado = await ejecutar(exe, ['superuser', 'upsert', `--dir=${dataDir}`, BACKUP_EMAIL, password]);
+  const email = (credenciales && credenciales.email) || BACKUP_EMAIL;
+  const password = (credenciales && credenciales.password) || crypto.randomBytes(12).toString('base64url');
+  const resultado = await ejecutar(exe, ['superuser', 'upsert', `--dir=${dataDir}`, email, password]);
   if (resultado.codigo !== 0) {
     const detalle = (resultado.errores || resultado.salida || '').trim();
     throw new Error(`No se pudo preparar la copia del backup.${detalle ? `\n\nPocketBase dijo:\n${detalle.slice(-1500)}` : ''}`);
   }
-  return { email: BACKUP_EMAIL, password };
+  return { email, password };
 }
 
 /** Un puerto libre en 127.0.0.1 (lo pide el sistema y se comprueba al abrirlo). */
@@ -463,7 +473,8 @@ async function prepararDatos(origen, nombre, datosDir) {
 
 async function abrirBackup(origen, nombre) {
   return conBloqueo(async () => {
-    if (baseActiva) await cerrarBaseActivaInterno();
+    // Las bases locales que estén arrancadas se quedan como están: el backup
+    // ocupa su propio servidor temporal y no molesta.
     if (backup) await cerrarBackupInterno();
 
     const sesionDir = path.join(carpetaRaizBackups(), `backup-${Date.now()}`);
@@ -534,7 +545,28 @@ function cerrarBackup() {
    como con cualquier base (leer y escribir). Cada base se arranca con su
    PocketBase cuando se abre y se guarda en bases.json para poder reabrirla. */
 
-let baseActiva = null; // { id, nombre, dataDir, puerto, proceso, url, email, password }
+// Bases locales que pueden estar arrancadas a la vez: el panel usa una (la
+// activa), pero para pasar datos de una a otra hacen falta dos a la vez.
+// id -> { id, nombre, dataDir, puerto, proceso, url, email, password }
+const basesEnMarcha = new Map();
+let idBaseActiva = null;
+
+function baseActiva() {
+  return idBaseActiva ? basesEnMarcha.get(idBaseActiva) || null : null;
+}
+
+/** Datos que necesita la página para conectarse a una base arrancada. */
+function infoBase(enMarcha) {
+  return {
+    ok: true,
+    id: enMarcha.id,
+    nombre: enMarcha.nombre,
+    url: enMarcha.url,
+    ruta: enMarcha.dataDir,
+    email: enMarcha.email,
+    password: enMarcha.password,
+  };
+}
 
 function carpetaBases() {
   const base = path.join(app.getPath('userData'), 'bases');
@@ -588,24 +620,41 @@ function nuevoIdBase() {
 }
 
 async function cerrarBaseActivaInterno() {
-  const activa = baseActiva;
-  baseActiva = null;
+  const activa = baseActiva();
+  idBaseActiva = null;
   if (!activa) return { ok: true, abierta: false };
+  basesEnMarcha.delete(activa.id);
   await detenerProceso(activa.proceso);
   return { ok: true, abierta: false };
 }
 
-/** Arranca la base `entrada` (del manifiesto) y la deja como base activa. */
+/** Para una base concreta (la use o no el panel) y la saca de la lista. */
+async function pararBase(id) {
+  const enMarcha = basesEnMarcha.get(id);
+  if (!enMarcha) return;
+  basesEnMarcha.delete(id);
+  if (idBaseActiva === id) idBaseActiva = null;
+  await detenerProceso(enMarcha.proceso);
+}
+
+/**
+ * Arranca la base `entrada` del manifiesto si no lo estaba ya y devuelve sus
+ * datos de conexión. No cambia cuál es la base activa del panel.
+ */
 async function arrancarBase(entrada) {
+  const yaEnMarcha = basesEnMarcha.get(entrada.id);
+  if (yaEnMarcha) return infoBase(yaEnMarcha);
+
   if (!fs.existsSync(path.join(entrada.dataDir, 'data.db'))) {
     throw new Error('Los archivos de esa base local ya no están en el disco.');
   }
+
   // Se rehace el superusuario propio por si cambió la contraseña o el manifiesto
-  const credenciales = await crearSuperusuario(entrada.dataDir);
+  const credenciales = await crearSuperusuario(entrada.dataDir, CREDENCIALES_BASE);
   const logPath = path.join(path.dirname(entrada.dataDir), 'pocketbase.log');
   const { puerto, proceso } = await arrancarServidorDatos(entrada.dataDir, logPath);
 
-  baseActiva = {
+  const enMarcha = {
     ...entrada,
     ...credenciales,
     puerto,
@@ -613,6 +662,7 @@ async function arrancarBase(entrada) {
     log: logPath,
     url: `http://127.0.0.1:${puerto}`,
   };
+  basesEnMarcha.set(entrada.id, enMarcha);
 
   const lista = leerBases();
   const indice = lista.findIndex((b) => b.id === entrada.id);
@@ -621,21 +671,13 @@ async function arrancarBase(entrada) {
     guardarBases(lista);
   }
 
-  return {
-    ok: true,
-    id: entrada.id,
-    nombre: entrada.nombre,
-    url: baseActiva.url,
-    email: credenciales.email,
-    password: credenciales.password,
-  };
+  return infoBase(enMarcha);
 }
 
 /** Crea una base local persistente a partir del backup `origen`. */
 async function crearBaseLocal(origen, nombre) {
   return conBloqueo(async () => {
     if (backup) await cerrarBackupInterno();
-    if (baseActiva) await cerrarBaseActivaInterno();
 
     const id = nuevoIdBase();
     const dirBase = path.join(carpetaBases(), id);
@@ -644,31 +686,20 @@ async function crearBaseLocal(origen, nombre) {
 
     try {
       const dataDir = await prepararDatos(origen, nombre || path.basename(origen || 'backup'), datosDir);
-      const credenciales = await crearSuperusuario(dataDir);
-      const logPath = path.join(dirBase, 'pocketbase.log');
-      const { puerto, proceso } = await arrancarServidorDatos(dataDir, logPath);
-
       const entrada = {
         id,
         nombre: nombreBase,
         origen: origen || '',
         creado: new Date().toISOString(),
         dataDir,
-        email: credenciales.email,
-        password: credenciales.password,
+        email: BASE_EMAIL,
+        password: BASE_PASSWORD,
       };
       guardarBases([...leerBases().filter((b) => b.id !== id), entrada]);
 
-      baseActiva = { ...entrada, puerto, proceso, log: logPath, url: `http://127.0.0.1:${puerto}` };
-
-      return {
-        ok: true,
-        id,
-        nombre: nombreBase,
-        url: baseActiva.url,
-        email: credenciales.email,
-        password: credenciales.password,
-      };
+      const info = await arrancarBase(entrada); // crea el superusuario y la arranca
+      idBaseActiva = id;
+      return info;
     } catch (e) {
       try { fs.rmSync(dirBase, { recursive: true, force: true }); } catch { /* queda para borrar a mano */ }
       return { ok: false, error: (e && e.message) || String(e) };
@@ -679,24 +710,14 @@ async function crearBaseLocal(origen, nombre) {
 async function abrirBaseLocal(id) {
   return conBloqueo(async () => {
     const entrada = leerBases().find((b) => b.id === id);
-    if (!entrada) return { ok: false, error: 'Esa base local ya no existe.' };
-
-    if (baseActiva && baseActiva.id === id) {
-      return {
-        ok: true,
-        id,
-        nombre: entrada.nombre,
-        url: baseActiva.url,
-        email: baseActiva.email,
-        password: baseActiva.password,
-      };
-    }
+    if (!entrada) return { ok: false, noExiste: true, error: 'Esa base local ya no existe.' };
 
     if (backup) await cerrarBackupInterno();
-    if (baseActiva) await cerrarBaseActivaInterno();
 
     try {
-      return await arrancarBase(entrada);
+      const info = await arrancarBase(entrada);
+      idBaseActiva = id;
+      return info;
     } catch (e) {
       return { ok: false, error: (e && e.message) || String(e) };
     }
@@ -709,7 +730,7 @@ async function eliminarBaseLocal(id) {
     const entrada = lista.find((b) => b.id === id);
     if (!entrada) return { ok: true, eliminada: false };
 
-    if (baseActiva && baseActiva.id === id) await cerrarBaseActivaInterno();
+    await pararBase(id);
     guardarBases(lista.filter((b) => b.id !== id));
 
     for (let intento = 0; intento < 5; intento++) {
@@ -816,17 +837,53 @@ ipcMain.handle('base:listar', () =>
     nombre: b.nombre,
     creado: b.creado || '',
     origen: b.origen || '',
-    activa: !!(baseActiva && baseActiva.id === b.id),
+    ruta: b.dataDir,
+    email: b.email || '',
+    activa: idBaseActiva === b.id,
   })),
 );
 
 ipcMain.handle('base:eliminar', (_evento, id) => eliminarBaseLocal(id));
 
-ipcMain.handle('base:estado', () =>
-  baseActiva
-    ? { abierta: true, id: baseActiva.id, nombre: baseActiva.nombre, url: baseActiva.url }
-    : { abierta: false },
+// Arranca una base (si no lo estaba) y devuelve cómo conectarse a ella, sin
+// cambiar la base activa del panel: así se puede pasar de una a otra.
+ipcMain.handle('base:conectar', (_evento, id) =>
+  conBloqueo(async () => {
+    const entrada = leerBases().find((b) => b.id === id);
+    if (!entrada) return { ok: false, noExiste: true, error: 'Esa base local ya no existe.' };
+    try {
+      return await arrancarBase(entrada);
+    } catch (e) {
+      return { ok: false, error: (e && e.message) || String(e) };
+    }
+  }),
 );
+
+ipcMain.handle('base:estado', () => {
+  const activa = baseActiva();
+  return activa
+    ? {
+        abierta: true,
+        id: activa.id,
+        nombre: activa.nombre,
+        url: activa.url,
+        ruta: activa.dataDir,
+      }
+    : { abierta: false };
+});
+
+// Abre en el Explorador la carpeta donde vive la base (data.db + storage)
+ipcMain.handle('base:abrir-carpeta', async (_evento, id) => {
+  const entrada = id ? leerBases().find((b) => b.id === id) : null;
+  const activa = baseActiva();
+  const ruta = activa && (!id || activa.id === id)
+    ? activa.dataDir
+    : (entrada ? entrada.dataDir : '');
+  if (!ruta) return { ok: false, error: 'No hay ninguna base abierta.' };
+  if (!fs.existsSync(ruta)) return { ok: false, error: 'Esa carpeta ya no existe en el disco.' };
+  const error = await shell.openPath(ruta);
+  return error ? { ok: false, error } : { ok: true, ruta };
+});
 
 /* ── Guardar en el disco el backup recién creado ──────────────────────────
    El panel pide a PocketBase que cree el backup (POST /api/backups) y el ZIP
@@ -836,11 +893,11 @@ ipcMain.handle('base:estado', () =>
 
 /** Carpetas de datos que puede estar viendo el panel (de la más concreta a la general). */
 function carpetasDeDatosConocidas() {
-  const dirs = [];
-  if (baseActiva && baseActiva.dataDir) dirs.push(baseActiva.dataDir);
-  if (backup && backup.dataDir) dirs.push(backup.dataDir);
-  dirs.push(path.join(app.getPath('userData'), 'pb_data'));
-  return dirs;
+  const dirs = new Set();
+  for (const enMarcha of basesEnMarcha.values()) dirs.add(enMarcha.dataDir);
+  if (backup && backup.dataDir) dirs.add(backup.dataDir);
+  dirs.add(path.join(app.getPath('userData'), 'pb_data'));
+  return [...dirs];
 }
 
 /** El .zip más reciente de las carpetas "backups" de esas bases. */
@@ -870,6 +927,36 @@ function ultimoBackupEnDisco() {
   return mejor;
 }
 
+// Lee un archivo JSON de esquema elegido por el usuario (para importar colecciones)
+ipcMain.handle('esquemas:elegir-archivo', async (evento) => {
+  const ventana = BrowserWindow.fromWebContents(evento.sender) || BrowserWindow.getFocusedWindow();
+  const opciones = {
+    title: 'Cargar un esquema de colecciones',
+    buttonLabel: 'Cargar',
+    properties: ['openFile'],
+    filters: [
+      { name: 'Esquema JSON', extensions: ['json', 'txt'] },
+      { name: 'Todos los archivos', extensions: ['*'] },
+    ],
+  };
+  const { canceled, filePaths } = ventana
+    ? await dialog.showOpenDialog(ventana, opciones)
+    : await dialog.showOpenDialog(opciones);
+  if (canceled || !filePaths || filePaths.length === 0) return { cancelado: true };
+
+  try {
+    const info = fs.statSync(filePaths[0]);
+    if (info.size > 5 * 1024 * 1024) return { ok: false, error: 'El archivo es demasiado grande (máximo 5 MB).' };
+    return {
+      ok: true,
+      nombre: path.basename(filePaths[0]),
+      contenido: fs.readFileSync(filePaths[0], 'utf8'),
+    };
+  } catch (e) {
+    return { ok: false, error: (e && e.message) || String(e) };
+  }
+});
+
 ipcMain.handle('ajustes:guardar-backup', async (evento, urlPanel) => {
   // Solo se copia del disco si el panel está apuntando a una base servida por
   // esta app (la normal, una base local o el backup abierto). Con un servidor
@@ -878,7 +965,7 @@ ipcMain.handle('ajustes:guardar-backup', async (evento, urlPanel) => {
   const conocida =
     url !== '' &&
     (url === `http://127.0.0.1:${PB_PUERTO}` ||
-      (baseActiva && url === baseActiva.url) ||
+      [...basesEnMarcha.values()].some((b) => b.url === url) ||
       (backup && url === backup.url));
   if (!conocida) return { ok: false, noEncontrado: true };
 
@@ -911,7 +998,7 @@ app.on('before-quit', () => {
   pbProc?.kill();
   try {
     backup?.proceso?.kill();
-    baseActiva?.proceso?.kill();
+    for (const enMarcha of basesEnMarcha.values()) enMarcha.proceso.kill();
   } catch {
     /* ya estaba parado */
   }

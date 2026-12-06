@@ -51,6 +51,9 @@ contextBridge.exposeInMainWorld('panelBases', {
   // Arranca (o reutiliza) una base ya creada
   abrir: (id) => ipcRenderer.invoke('base:abrir', id),
 
+  // Arranca una base y devuelve cómo conectarse, sin cambiar la activa del panel
+  conectar: (id) => ipcRenderer.invoke('base:conectar', id),
+
   // Para el servidor de la base activa (los archivos se conservan)
   cerrar: () => ipcRenderer.invoke('base:cerrar'),
 
@@ -60,6 +63,9 @@ contextBridge.exposeInMainWorld('panelBases', {
   // Borra la base y sus archivos del disco
   eliminar: (id) => ipcRenderer.invoke('base:eliminar', id),
 
+  // Abre en el Explorador la carpeta de la base (data.db + storage)
+  abrirCarpeta: (id) => ipcRenderer.invoke('base:abrir-carpeta', id),
+
   // ¿Qué base está arrancada ahora?
   estado: () => ipcRenderer.invoke('base:estado'),
 });
@@ -68,4 +74,10 @@ contextBridge.exposeInMainWorld('panelBases', {
 contextBridge.exposeInMainWorld('panelCopias', {
   disponible: true,
   guardarUltimoBackup: (urlPanel) => ipcRenderer.invoke('ajustes:guardar-backup', urlPanel),
+});
+
+// Importar colecciones: cargar el JSON de un archivo elegido por el usuario
+contextBridge.exposeInMainWorld('panelEsquemas', {
+  disponible: true,
+  elegirArchivo: () => ipcRenderer.invoke('esquemas:elegir-archivo'),
 });
